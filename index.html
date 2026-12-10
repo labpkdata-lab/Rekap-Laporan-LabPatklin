@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <!-- Chart.js untuk Grafik PMKP & Evapor -->
+  <!-- Chart.js untuk Grafik PMKP & EvapOr -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <!-- SheetJS (XLSX) untuk Import & Export Excel -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -19,25 +19,43 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
   <style>
+    :root {
+      --maroon-950: #2b0910;
+      --maroon-900: #3b0d14;
+      --maroon-800: #5c1622;
+      --maroon-700: #7f1d2d;
+      --maroon-600: #992438;
+      --maroon-100: #f8e8eb;
+      --maroon-50: #fdf5f6;
+      --olive-950: #263114;
+      --olive-900: #3d4e21;
+      --olive-800: #556b2f;
+      --olive-700: #69823b;
+      --olive-600: #7c9846;
+      --olive-100: #e8eedc;
+      --olive-50: #f5f8ef;
+      --ivory-bg: #f7f5f0;
+      --ink-main: #1f1618;
+    }
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
+      background-color: var(--ivory-bg);
+      color: var(--ink-main);
     }
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
     }
     ::-webkit-scrollbar-track {
-      background: #e2e8f0;
+      background: #e9e4d8;
       border-radius: 4px;
     }
     ::-webkit-scrollbar-thumb {
-      background: #94a3b8;
+      background: #8d8678;
       border-radius: 4px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #64748b;
+      background: #5c1622;
     }
     /* Gaya sel input Excel (latar krem lembut + teks biru) */
     .input-cell {
@@ -52,13 +70,13 @@
     }
     .input-cell:focus {
       outline: none;
-      border-color: #0284c7;
+      border-color: #7f1d2d;
       background-color: #ffffff;
-      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+      box-shadow: 0 0 0 2px rgba(127, 29, 45, 0.18);
     }
     .formula-cell {
-      background-color: #f8fafc;
-      color: #0f172a;
+      background-color: #faf8f4;
+      color: #1f1618;
       font-weight: 500;
     }
     .sticky-col-1 {
@@ -71,8 +89,54 @@
       left: 44px;
       z-index: 10;
     }
-    .appetite-border-top { border-top: 4px solid #7e22ce !important; }
-    .appetite-border-right { border-right: 4px solid #7e22ce !important; }
+    .appetite-border-top { border-top: 4px solid #5c1622 !important; }
+    .appetite-border-right { border-right: 4px solid #5c1622 !important; }
+
+    /* Utilitas kustom tema Olive & Maroon */
+    .bg-maroon-950 { background-color: #2b0910 !important; }
+    .bg-maroon-900 { background-color: #3b0d14 !important; }
+    .bg-maroon-800 { background-color: #5c1622 !important; }
+    .bg-maroon-700 { background-color: #7f1d2d !important; }
+    .hover\:bg-maroon-700:hover { background-color: #7f1d2d !important; }
+    .hover\:bg-maroon-600:hover { background-color: #992438 !important; }
+    .bg-maroon-100 { background-color: #f8e8eb !important; }
+    .bg-maroon-50 { background-color: #fdf5f6 !important; }
+    .text-maroon-950 { color: #2b0910 !important; }
+    .text-maroon-900 { color: #3b0d14 !important; }
+    .text-maroon-800 { color: #5c1622 !important; }
+    .text-maroon-700 { color: #7f1d2d !important; }
+    .text-maroon-200 { color: #f2c6ce !important; }
+    .border-maroon-800 { border-color: #5c1622 !important; }
+    .border-maroon-700 { border-color: #7f1d2d !important; }
+    .border-maroon-200 { border-color: #e6bcc4 !important; }
+    .ring-maroon-300 { --tw-ring-color: #e2a4b0 !important; }
+
+    .bg-olive-950 { background-color: #263114 !important; }
+    .bg-olive-900 { background-color: #3d4e21 !important; }
+    .bg-olive-800 { background-color: #556b2f !important; }
+    .bg-olive-700 { background-color: #69823b !important; }
+    .bg-olive-600 { background-color: #7c9846 !important; }
+    .hover\:bg-olive-700:hover { background-color: #69823b !important; }
+    .hover\:bg-olive-600:hover { background-color: #7c9846 !important; }
+    .bg-olive-100 { background-color: #e8eedc !important; }
+    .bg-olive-50 { background-color: #f5f8ef !important; }
+    .text-olive-950 { color: #263114 !important; }
+    .text-olive-900 { color: #3d4e21 !important; }
+    .text-olive-800 { color: #556b2f !important; }
+    .text-olive-700 { color: #69823b !important; }
+    .text-olive-300 { color: #c7d6a5 !important; }
+    .text-olive-200 { color: #dce6c5 !important; }
+    .border-olive-800 { border-color: #556b2f !important; }
+    .border-olive-700 { border-color: #69823b !important; }
+    .border-olive-200 { border-color: #cad8b0 !important; }
+    .ring-olive-300 { --tw-ring-color: #bfd19e !important; }
+
+    .hero-olive-maroon {
+      background: linear-gradient(120deg, #2b0910 0%, #5c1622 48%, #3d4e21 100%);
+    }
+    .header-olive-maroon {
+      background: linear-gradient(90deg, #263114 0%, #3d4e21 38%, #5c1622 76%, #3b0d14 100%);
+    }
 
     @media print {
       header, nav, .no-print, footer { display: none !important; }
@@ -80,71 +144,15 @@
       main { max-width: 100% !important; padding: 0 !important; }
     }
 
-    /* Self-Contained Stylesheet Fallback & Enhancement */
-    *, *::before, *::after { box-sizing: border-box; }
-    .app-container { max-width: 1640px; margin-left: auto; margin-right: auto; }
-    .app-header {
-      background: linear-gradient(90deg, #020617 0%, #172554 50%, #0f172a 100%);
-      color: #ffffff;
-      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.25);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-    }
-    .app-card {
-      background-color: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-    }
-    .app-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 10px;
-      border-radius: 9999px;
-      font-size: 11px;
-      font-weight: 700;
-      line-height: 1.4;
-    }
-    .app-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      border: none;
-      transition: all 0.15s ease;
-    }
-    .app-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 24px;
-    }
-    .app-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-    }
-    @media (max-width: 1024px) {
-      .app-grid-3 { grid-template-columns: 1fr; }
-      .app-grid-2 { grid-template-columns: 1fr; }
-    }
-    table { border-collapse: collapse; }
-    th, td { vertical-align: middle; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- TOP MASTER HEADER -->
-  <header class="bg-gradient-to-r from-slate-950 via-blue-950 to-slate-900 text-white shadow-xl sticky top-0 z-40">
+  <header class="header-olive-maroon text-white shadow-xl sticky top-0 z-40">
     <div class="max-w-[1640px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-2xl bg-blue-500/20 border border-blue-400/40 flex items-center justify-center text-blue-300 text-xl shadow-inner">
+        <div class="w-11 h-11 rounded-2xl bg-olive-800/70 border border-olive-300/40 flex items-center justify-center text-olive-200 text-xl shadow-inner">
           <i class="fa-solid fa-flask-vial"></i>
         </div>
         <div>
@@ -152,7 +160,7 @@
             <h1 class="text-sm sm:text-lg font-black tracking-tight text-white uppercase">
               REKAP LAPORAN INSTALASI LABORATORIUM PATOLOGI KLINIK
             </h1>
-            <span class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+            <span class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-olive-800/80 text-olive-200 border border-olive-300/40">
               TERINTEGRASI 3 LAPORAN
             </span>
           </div>
@@ -170,7 +178,7 @@
             <i class="fa-regular fa-calendar text-amber-400"></i> Tahun:
           </span>
           <select id="globalYearSelect" onchange="switchGlobalYear(Number(this.value))"
-            class="bg-amber-100 text-blue-900 font-extrabold text-xs rounded-lg px-2.5 py-1 cursor-pointer focus:outline-none">
+            class="bg-olive-100 text-maroon-900 font-extrabold text-xs rounded-lg px-2.5 py-1 cursor-pointer focus:outline-none">
           </select>
           <button onclick="openAddYearModal()" title="Tambah Tahun Baru"
             class="px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-amber-300 text-[11px] font-bold transition">
@@ -188,15 +196,15 @@
           <i class="fa-solid fa-circle-check"></i> Tersimpan Otomatis
         </span>
 
-        <button onclick="openImportModal()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition">
+        <button onclick="openImportModal()" class="px-3 py-1.5 rounded-lg bg-maroon-800 hover:bg-maroon-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition">
           <i class="fa-solid fa-file-import"></i> Import Excel
         </button>
 
-        <button onclick="handleExportExcel()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition">
+        <button onclick="handleExportExcel()" class="px-3 py-1.5 rounded-lg bg-olive-800 hover:bg-olive-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition">
           <i class="fa-solid fa-file-excel"></i> Export Excel (.xlsx)
         </button>
 
-        <button onclick="handleExportPDF()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition">
+        <button onclick="handleExportPDF()" class="px-3 py-1.5 rounded-lg bg-maroon-700 hover:bg-maroon-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow transition">
           <i class="fa-solid fa-file-pdf"></i> Export PDF
         </button>
 
@@ -207,14 +215,14 @@
     </div>
 
     <!-- LEVEL 1 NAVIGATION: MASTER MODULE SWITCHER (PORTAL + 3 SUB-LAPORAN) -->
-    <div class="bg-slate-900/95 border-t border-slate-800 px-4 sm:px-6 py-2 overflow-x-auto no-print">
+    <div class="bg-maroon-950/95 border-t border-maroon-800/80 px-4 sm:px-6 py-2 overflow-x-auto no-print">
       <div id="masterNav" class="max-w-[1640px] mx-auto flex items-center gap-2 min-w-max">
         <!-- Rendered by JS -->
       </div>
     </div>
 
     <!-- LEVEL 2 NAVIGATION: SUB-SHEETS OF ACTIVE SUB-REPORT -->
-    <nav id="subNavContainer" class="bg-slate-800/95 border-t border-slate-700/80 overflow-x-auto no-print hidden">
+    <nav id="subNavContainer" class="bg-olive-950/95 border-t border-olive-800/80 overflow-x-auto no-print hidden">
       <div id="subTabNav" class="max-w-[1640px] mx-auto px-4 sm:px-6 flex items-center gap-1.5 py-1.5 min-w-max">
         <!-- Rendered by JS -->
       </div>
@@ -268,9 +276,9 @@
         </div>
 
         <div id="importPreviewBox" class="hidden space-y-4">
-          <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950">
+          <div class="p-3.5 rounded-xl bg-olive-50 border border-olive-200 text-xs text-maroon-950">
             <p id="detectedSummaryTitle" class="font-bold">Berkas terbaca</p>
-            <p id="detectedSummaryDesc" class="mt-0.5 text-indigo-700"></p>
+            <p id="detectedSummaryDesc" class="mt-0.5 text-olive-800"></p>
           </div>
           <div id="manriskColumnMapperBox" class="hidden space-y-3">
             <div class="flex items-center justify-between">
@@ -284,7 +292,7 @@
 
       <div class="bg-slate-50 border-t border-slate-200 px-6 py-3 flex justify-end gap-2">
         <button onclick="closeImportModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold">Batal</button>
-        <button onclick="executeSmartExcelImport()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 shadow">
+        <button onclick="executeSmartExcelImport()" class="px-4 py-2 rounded-xl bg-maroon-800 hover:bg-maroon-700 text-white text-xs font-bold flex items-center gap-1.5 shadow">
           <i class="fa-solid fa-file-import"></i> Terapkan Data ke Laporan
         </button>
       </div>
@@ -294,7 +302,7 @@
   <!-- MODAL: TAMBAH / EDIT DETAIL RISIKO MANRISK -->
   <div id="riskFormModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="bg-teal-900 text-white px-6 py-4 flex items-center justify-between">
+      <div class="bg-maroon-900 text-white px-6 py-4 flex items-center justify-between">
         <h3 id="riskModalTitle" class="text-base font-bold">Form Risiko</h3>
         <button onclick="closeRiskModal()" class="text-teal-200 hover:text-white text-lg">
           <i class="fa-solid fa-xmark"></i>
@@ -303,7 +311,7 @@
       <div id="riskModalBody" class="p-6 overflow-y-auto space-y-3 text-xs flex-grow"></div>
       <div class="bg-slate-50 border-t border-slate-200 px-6 py-3 flex justify-end gap-2">
         <button onclick="closeRiskModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold">Batal</button>
-        <button onclick="saveRiskFromModal()" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold shadow">Simpan Risiko</button>
+        <button onclick="saveRiskFromModal()" class="px-4 py-2 rounded-xl bg-maroon-800 hover:bg-maroon-700 text-white text-xs font-bold shadow">Simpan Risiko</button>
       </div>
     </div>
   </div>
@@ -366,7 +374,7 @@
         <button onclick="confirmResetScope('active')" class="w-full py-2 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">
           Reset Sub-Laporan yang Sedang Dibuka Saja (Tahun Aktif)
         </button>
-        <button onclick="confirmResetScope('all')" class="w-full py-2 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">
+        <button onclick="confirmResetScope('all')" class="w-full py-2 px-4 rounded-xl bg-maroon-700 hover:bg-maroon-600 text-white text-xs font-bold">
           Reset Seluruh Tahun (2026 &amp; 2027) ke Awal
         </button>
         <button onclick="closeResetModal()" class="w-full py-2 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold">
@@ -1041,13 +1049,13 @@ function renderNavigation() {
   mNav.innerHTML = getMasterModulesList().map(m => {
     const isAct = activeModule === m.id;
     const cls = isAct
-      ? 'bg-blue-600 text-white shadow-md ring-1 ring-blue-300'
+      ? 'bg-maroon-700 text-white shadow-md ring-1 ring-maroon-300'
       : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white';
     return `
       <button onclick="switchMasterModule('${m.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition whitespace-nowrap ${cls}">
         <i class="fa-solid ${m.icon}"></i>
         <span>${m.label}</span>
-        <span class="text-[10px] px-1.5 py-0.5 rounded-md ${isAct ? 'bg-blue-800 text-blue-100' : 'bg-slate-700 text-slate-300'}">${m.badge}</span>
+        <span class="text-[10px] px-1.5 py-0.5 rounded-md ${isAct ? 'bg-maroon-950 text-maroon-100' : 'bg-slate-700 text-slate-300'}">${m.badge}</span>
       </button>
     `;
   }).join('');
@@ -1062,9 +1070,9 @@ function renderNavigation() {
     const curSub = activeSubTab[activeModule];
     subNav.innerHTML = tabs.map(t => {
       const isSubAct = t.id === curSub;
-      let activeBg = 'bg-teal-600 text-white ring-1 ring-teal-300';
-      if (activeModule === 'pmkp') activeBg = 'bg-emerald-600 text-white ring-1 ring-emerald-300';
-      if (activeModule === 'evapor') activeBg = 'bg-indigo-600 text-white ring-1 ring-indigo-300';
+      let activeBg = 'bg-maroon-700 text-white ring-1 ring-maroon-300';
+      if (activeModule === 'pmkp') activeBg = 'bg-olive-700 text-white ring-1 ring-olive-300';
+      if (activeModule === 'evapor') activeBg = 'bg-maroon-800 text-white ring-1 ring-olive-300';
 
       return `
         <button onclick="switchSubTab(${t.id})" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ${isSubAct ? activeBg : 'text-slate-300 hover:bg-slate-700 hover:text-white'}">
@@ -1197,7 +1205,7 @@ function calcPmkpSeriesStats(rows) {
   };
 }
 
-// --- C. Evapor Calculations & VLOOKUP Scoring ---
+// --- C. EvapOr Calculations & VLOOKUP Scoring ---
 function formatHoursToHHMM(hours) {
   if (hours === null || hours === undefined || isNaN(hours) || hours <= 0) return '-';
   const totalMins = Math.round(hours * 60);
@@ -1327,10 +1335,10 @@ function renderPortalDashboard() {
   return `
     <div class="space-y-6">
       <!-- Banner Identitas Unit (Tanpa Nama Kepala Lab) -->
-      <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-teal-950 rounded-2xl p-6 text-white shadow-lg flex flex-wrap items-center justify-between gap-4">
+      <div class="hero-olive-maroon rounded-2xl p-6 text-white shadow-lg flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-1.5">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs font-bold uppercase tracking-wider text-teal-300">PORTAL PELAPORAN TERPADU UNIT KERJA</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-olive-200">PORTAL PELAPORAN TERPADU UNIT KERJA</span>
             <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold">
               TAHUN PELAPORAN ${y}
             </span>
@@ -1342,9 +1350,9 @@ function renderPortalDashboard() {
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="openImportModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold flex items-center gap-2 transition">
-            <i class="fa-solid fa-file-import text-indigo-300"></i> Import File Excel
+            <i class="fa-solid fa-file-import text-olive-200"></i> Import File Excel
           </button>
-          <button onclick="exportAllThreeWorkbooks()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center gap-2 shadow transition">
+          <button onclick="exportAllThreeWorkbooks()" class="px-4 py-2.5 rounded-xl bg-olive-700 hover:bg-olive-600 text-white text-xs font-extrabold flex items-center gap-2 shadow transition">
             <i class="fa-solid fa-file-excel"></i> Export Semua 3 Laporan (${y})
           </button>
         </div>
@@ -1354,13 +1362,13 @@ function renderPortalDashboard() {
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- CARD 1: MANRISK -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col overflow-hidden">
-          <div class="bg-teal-900 text-white p-5">
+          <div class="bg-maroon-900 text-white p-5">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-teal-200">Sub-Laporan 1 · Kepmenkes 1354/2024</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-teal-700 text-xs font-bold">10 Sheet</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-maroon-200">Sub-Laporan 1 · Kepmenkes 1354/2024</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-maroon-700 text-xs font-bold">10 Sheet</span>
             </div>
             <h3 class="text-lg font-extrabold mt-1">Manajemen Risiko (Manrisk ${y})</h3>
-            <p class="text-xs text-teal-100 mt-0.5">Register Risiko Non Klinis, Peta Panas, Profil &amp; Pemantauan</p>
+            <p class="text-xs text-maroon-100 mt-0.5">Register Risiko Non Klinis, Peta Panas, Profil &amp; Pemantauan</p>
           </div>
           <div class="p-5 flex-grow space-y-4">
             <div class="grid grid-cols-3 gap-2 text-center">
@@ -1382,7 +1390,7 @@ function renderPortalDashboard() {
             </p>
           </div>
           <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
-            <button onclick="switchMasterModule('manrisk', 5)" class="flex-1 py-2.5 px-4 rounded-xl bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+            <button onclick="switchMasterModule('manrisk', 5)" class="flex-1 py-2.5 px-4 rounded-xl bg-maroon-800 hover:bg-maroon-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
               <span>Buka Manrisk ${y}</span>
               <i class="fa-solid fa-arrow-right"></i>
             </button>
@@ -1391,13 +1399,13 @@ function renderPortalDashboard() {
 
         <!-- CARD 2: PMKP -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col overflow-hidden">
-          <div class="bg-emerald-900 text-white p-5">
+          <div class="bg-olive-900 text-white p-5">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">Sub-Laporan 2 · Kepmenkes 129/2018</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-emerald-700 text-xs font-bold">8 Sheet</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-olive-200">Sub-Laporan 2 · Kepmenkes 129/2018</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-olive-700 text-xs font-bold">8 Sheet</span>
             </div>
             <h3 class="text-lg font-extrabold mt-1">Indikator Mutu (PMKP ${y})</h3>
-            <p class="text-xs text-emerald-100 mt-0.5">Rekap SPM, TAT Cito, Kerusakan Sampel, Ekspertisi &amp; Grafik</p>
+            <p class="text-xs text-olive-100 mt-0.5">Rekap SPM, TAT Cito, Kerusakan Sampel, Ekspertisi &amp; Grafik</p>
           </div>
           <div class="p-5 flex-grow space-y-4">
             <div class="grid grid-cols-3 gap-2 text-center">
@@ -1419,7 +1427,7 @@ function renderPortalDashboard() {
             </p>
           </div>
           <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
-            <button onclick="switchMasterModule('pmkp', 2)" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+            <button onclick="switchMasterModule('pmkp', 2)" class="flex-1 py-2.5 px-4 rounded-xl bg-olive-800 hover:bg-olive-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
               <span>Buka PMKP ${y}</span>
               <i class="fa-solid fa-arrow-right"></i>
             </button>
@@ -1428,13 +1436,13 @@ function renderPortalDashboard() {
 
         <!-- CARD 3: EVAPOR -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col overflow-hidden">
-          <div class="bg-indigo-950 text-white p-5">
+          <div class="bg-maroon-950 text-white p-5">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-200">Sub-Laporan 3 · Evaluasi Kinerja Unit</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-indigo-800 text-xs font-bold">7 Sheet</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-olive-200">Sub-Laporan 3 · Evaluasi Kinerja Unit</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-olive-800 text-xs font-bold">7 Sheet</span>
             </div>
             <h3 class="text-lg font-extrabold mt-1">Evaluasi &amp; Pelaporan (Evapor ${y})</h3>
-            <p class="text-xs text-indigo-100 mt-0.5">Rekap Triwulan I–IV, TAT 120/140, Duplo, Nilai Kritis &amp; Volume</p>
+            <p class="text-xs text-maroon-100 mt-0.5">Rekap Triwulan I–IV, TAT 120/140, Duplo, Nilai Kritis &amp; Volume</p>
           </div>
           <div class="p-5 flex-grow space-y-4">
             <div class="grid grid-cols-3 gap-2 text-center">
@@ -1446,9 +1454,9 @@ function renderPortalDashboard() {
                 <p class="text-[11px] text-slate-500 font-semibold">Nilai Kritis</p>
                 <p class="text-base font-black text-indigo-900 mt-1">${evBerjalan.totalKritis.toLocaleString('id-ID')}</p>
               </div>
-              <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200">
-                <p class="text-[11px] text-indigo-700 font-semibold">Total Skor Evapor</p>
-                <p class="text-xl font-black text-indigo-800">${evBerjalan.totalSkor.toFixed(2)} <span class="text-[10px] font-normal">/ 5.0</span></p>
+              <div class="p-2.5 rounded-xl bg-olive-50 border border-olive-200">
+                <p class="text-[11px] text-olive-800 font-semibold">Total Skor Evapor</p>
+                <p class="text-xl font-black text-maroon-800">${evBerjalan.totalSkor.toFixed(2)} <span class="text-[10px] font-normal">/ 5.0</span></p>
               </div>
             </div>
             <p class="text-xs text-slate-600 leading-relaxed">
@@ -1456,7 +1464,7 @@ function renderPortalDashboard() {
             </p>
           </div>
           <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
-            <button onclick="switchMasterModule('evapor', 1)" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-700 hover:bg-indigo-600 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+            <button onclick="switchMasterModule('evapor', 1)" class="flex-1 py-2.5 px-4 rounded-xl bg-maroon-700 hover:bg-maroon-600 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
               <span>Buka Evapor ${y}</span>
               <i class="fa-solid fa-arrow-right"></i>
             </button>
@@ -1467,23 +1475,23 @@ function renderPortalDashboard() {
       <!-- Tabel Navigasi Cepat Lintas Laporan -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
         <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-          <i class="fa-solid fa-table-columns text-blue-600"></i> Navigasi Cepat ke Lembar Kerja (Sheet) Tahun ${y}
+          <i class="fa-solid fa-table-columns text-maroon-800"></i> Navigasi Cepat ke Lembar Kerja (Sheet) Tahun ${y}
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div class="p-3.5 rounded-xl bg-teal-50/60 border border-teal-200 space-y-2">
-            <p class="font-extrabold text-teal-900">1. Manrisk ${y} (10 Sheet)</p>
+          <div class="p-3.5 rounded-xl bg-maroon-50 border border-maroon-200 space-y-2">
+            <p class="font-extrabold text-maroon-900">1. Manrisk ${y} (10 Sheet)</p>
             <div class="flex flex-wrap gap-1.5">
               ${subTabs.manrisk.map(t => `<button onclick="switchMasterModule('manrisk', ${t.id})" class="px-2 py-1 rounded bg-white border border-teal-200 hover:bg-teal-600 hover:text-white text-teal-900 font-semibold transition">${t.name}</button>`).join('')}
             </div>
           </div>
-          <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2">
-            <p class="font-extrabold text-emerald-900">2. PMKP ${y} (8 Sheet)</p>
+          <div class="p-3.5 rounded-xl bg-olive-50 border border-olive-200 space-y-2">
+            <p class="font-extrabold text-olive-900">2. PMKP ${y} (8 Sheet)</p>
             <div class="flex flex-wrap gap-1.5">
               ${subTabs.pmkp.map(t => `<button onclick="switchMasterModule('pmkp', ${t.id})" class="px-2 py-1 rounded bg-white border border-emerald-200 hover:bg-emerald-600 hover:text-white text-emerald-900 font-semibold transition">${t.name}</button>`).join('')}
             </div>
           </div>
-          <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-2">
-            <p class="font-extrabold text-indigo-900">3. Evapor ${y} (7 Sheet)</p>
+          <div class="p-3.5 rounded-xl bg-maroon-50/70 border border-olive-200 space-y-2">
+            <p class="font-extrabold text-maroon-950">3. Evapor ${y} (7 Sheet)</p>
             <div class="flex flex-wrap gap-1.5">
               ${subTabs.evapor.map(t => `<button onclick="switchMasterModule('evapor', ${t.id})" class="px-2 py-1 rounded bg-white border border-indigo-200 hover:bg-indigo-600 hover:text-white text-indigo-900 font-semibold transition">${t.name}</button>`).join('')}
             </div>
@@ -1520,12 +1528,12 @@ function renderManriskTab1() {
   return `
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
       <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="bg-teal-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="bg-maroon-900 text-white px-5 py-3.5 flex items-center justify-between">
           <div>
             <span class="text-[11px] font-bold uppercase text-teal-200">Manrisk Sheet 1 · Persiapan Konteks</span>
             <h2 class="text-base font-bold">PENGATURAN IDENTITAS & PENGESAHAN UPR-T.II</h2>
           </div>
-          <span class="text-xs bg-teal-800 px-2.5 py-1 rounded-lg">Editable</span>
+          <span class="text-xs bg-maroon-800 px-2.5 py-1 rounded-lg">Editable</span>
         </div>
         <div class="p-5 divide-y divide-slate-100">
           ${fields.map(f => `
@@ -1570,7 +1578,7 @@ function renderManriskTab2() {
     <div class="space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="bg-teal-900 text-white px-5 py-3">
+          <div class="bg-maroon-900 text-white px-5 py-3">
             <h3 class="text-sm font-bold">TABEL D · MATRIKS ANALISIS RISIKO 5×5 KEPMENKES 1354/2024</h3>
           </div>
           <div class="p-4 overflow-x-auto">
@@ -1601,7 +1609,7 @@ function renderManriskTab2() {
           </div>
         </div>
         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="bg-teal-900 text-white px-5 py-3">
+          <div class="bg-maroon-900 text-white px-5 py-3">
             <h3 class="text-sm font-bold">TABEL E · LOOKUP KUNCI (D × 10 + P)</h3>
           </div>
           <div class="p-4 grid grid-cols-3 gap-1.5 text-xs max-h-72 overflow-y-auto">
@@ -1652,9 +1660,9 @@ function renderManriskTab3() {
   return `
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="bg-teal-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="bg-maroon-900 text-white px-5 py-3.5 flex items-center justify-between">
           <h2 class="text-base font-bold">MATRIKS SELERA RISIKO (BATAS UNGU TEBAL SKOR ≤ 9)</h2>
-          <span class="text-xs bg-purple-800 px-3 py-1 rounded-lg font-bold">Skor ≥ 10 Wajib Mitigasi</span>
+          <span class="text-xs bg-maroon-950 px-3 py-1 rounded-lg font-bold">Skor ≥ 10 Wajib Mitigasi</span>
         </div>
         <div class="p-5 overflow-x-auto">
           <table class="w-full text-xs border-collapse border border-slate-300">
@@ -1695,7 +1703,7 @@ function renderManriskTab3() {
       </div>
       <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 text-xs">
         <h3 class="text-sm font-bold text-slate-900">Kebijakan Selera Risiko Kepmenkes 1354/2024</h3>
-        <div class="p-3.5 rounded-xl bg-purple-50 border-2 border-purple-600 text-purple-900 font-semibold">
+        <div class="p-3.5 rounded-xl bg-maroon-50 border-2 border-maroon-800 text-maroon-950 font-semibold">
           Garis batas ungu memisahkan area penerimaan risiko (skor 1–9) dengan area risiko utama (skor 10–25).
         </div>
         <p class="text-slate-600 leading-relaxed">• <b>Skor 1–9 (Sangat Rendah & Rendah)</b>: Dalam batas selera risiko, cukup dipantau berkala.</p>
@@ -1709,12 +1717,12 @@ function renderManriskTab4() {
   const list = masterState.manrisk.kegiatanList;
   return `
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-teal-900 text-white px-5 py-3.5 flex items-center justify-between">
+      <div class="bg-maroon-900 text-white px-5 py-3.5 flex items-center justify-between">
         <div>
           <span class="text-[11px] font-bold uppercase text-teal-200">Manrisk Sheet 4 · Konteks & Sasaran S.M.A.R.T</span>
           <h2 class="text-base font-bold">KEGIATAN & SASARAN UNIT (${list.length} Kegiatan)</h2>
         </div>
-        <button onclick="addNewKegiatan()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5">
+        <button onclick="addNewKegiatan()" class="px-3.5 py-1.5 rounded-xl bg-olive-700 hover:bg-olive-600 text-white text-xs font-extrabold flex items-center gap-1.5">
           <i class="fa-solid fa-plus"></i> Tambah Kegiatan
         </button>
       </div>
@@ -1735,7 +1743,7 @@ function renderManriskTab4() {
             ${list.map((k, idx) => `
               <tr class="hover:bg-slate-50">
                 <td class="p-2 text-center font-bold">${idx + 1}</td>
-                <td class="p-2 font-mono font-bold text-teal-700">${escapeHtml(k.id)}</td>
+                <td class="p-2 font-mono font-bold text-maroon-800">${escapeHtml(k.id)}</td>
                 <td class="p-2"><input type="text" value="${escapeHtml(k.nama)}" onchange="masterState.manrisk.kegiatanList[${idx}].nama = this.value; saveMasterState();" class="input-cell font-semibold" /></td>
                 <td class="p-2"><textarea rows="2" onchange="masterState.manrisk.kegiatanList[${idx}].tujuan = this.value; saveMasterState();" class="input-cell">${escapeHtml(k.tujuan)}</textarea></td>
                 <td class="p-2"><input type="text" value="${escapeHtml(k.pemilik)}" onchange="masterState.manrisk.kegiatanList[${idx}].pemilik = this.value; saveMasterState();" class="input-cell" /></td>
@@ -1796,15 +1804,15 @@ function renderManriskTab5() {
 
   return `
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-teal-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="bg-maroon-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <span class="text-[11px] font-bold uppercase text-teal-200">Manrisk Sheet 5 · 25 Kolom dalam 8 Blok Kepmenkes 1354/2024</span>
           <h2 class="text-base font-bold">REGISTER RISIKO NON KLINIS (${enriched.length} Risiko)</h2>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <input type="text" value="${escapeHtml(manriskSearch)}" oninput="manriskSearch = this.value; renderActiveView();"
-            placeholder="Cari kode / risiko..." class="px-3 py-1.5 rounded-lg bg-teal-950 border border-teal-700 text-white text-xs" />
-          <select onchange="manriskLevelFilter = this.value; renderActiveView();" class="px-3 py-1.5 rounded-lg bg-teal-950 border border-teal-700 text-white text-xs font-semibold">
+            placeholder="Cari kode / risiko..." class="px-3 py-1.5 rounded-lg bg-maroon-950 border border-maroon-700 text-white text-xs" />
+          <select onchange="manriskLevelFilter = this.value; renderActiveView();" class="px-3 py-1.5 rounded-lg bg-maroon-950 border border-maroon-700 text-white text-xs font-semibold">
             <option value="ALL" ${manriskLevelFilter === 'ALL' ? 'selected' : ''}>Semua Level</option>
             <option value="Sangat Tinggi" ${manriskLevelFilter === 'Sangat Tinggi' ? 'selected' : ''}>Sangat Tinggi</option>
             <option value="Tinggi" ${manriskLevelFilter === 'Tinggi' ? 'selected' : ''}>Tinggi</option>
@@ -1823,12 +1831,12 @@ function renderManriskTab5() {
           <thead class="sticky top-0 z-20">
             <tr class="text-white font-bold text-[11px] uppercase">
               <th colspan="5" class="p-2 bg-slate-800 border border-slate-600 text-center">1. Identifikasi Konteks (1–5)</th>
-              <th colspan="4" class="p-2 bg-teal-900 border border-teal-700 text-center">2. Identifikasi Risiko (6–9)</th>
+              <th colspan="4" class="p-2 bg-maroon-800 border border-maroon-700 text-center">2. Identifikasi Risiko (6–9)</th>
               <th colspan="1" class="p-2 bg-slate-700 border border-slate-500 text-center">3. Kontrol (10)</th>
-              <th colspan="5" class="p-2 bg-indigo-900 border border-indigo-700 text-center">4. Analisis Risiko Inheren (11–15)</th>
-              <th colspan="1" class="p-2 bg-purple-900 border border-purple-700 text-center">5. Evaluasi (16)</th>
-              <th colspan="3" class="p-2 bg-emerald-900 border border-emerald-700 text-center">6. Penanganan Risiko (17–19)</th>
-              <th colspan="4" class="p-2 bg-cyan-900 border border-cyan-700 text-center">7. Risiko Residual Target (20–23)</th>
+              <th colspan="5" class="p-2 bg-olive-900 border border-olive-700 text-center">4. Analisis Risiko Inheren (11–15)</th>
+              <th colspan="1" class="p-2 bg-maroon-900 border border-maroon-700 text-center">5. Evaluasi (16)</th>
+              <th colspan="3" class="p-2 bg-olive-800 border border-olive-700 text-center">6. Penanganan Risiko (17–19)</th>
+              <th colspan="4" class="p-2 bg-maroon-950 border border-maroon-700 text-center">7. Risiko Residual Target (20–23)</th>
               <th colspan="2" class="p-2 bg-slate-800 border border-slate-600 text-center">8. PJ & Waktu (24–25)</th>
               <th rowspan="2" class="p-2 bg-slate-900 border border-slate-700 text-center w-20">Aksi</th>
             </tr>
@@ -1875,7 +1883,7 @@ function renderManriskTab5() {
                   <td class="p-2 border border-slate-200 formula-cell text-[11px]">${escapeHtml(r.kegiatanObj.tujuan)}</td>
                   <td class="p-2 border border-slate-200"><textarea rows="2" onchange="updateManriskField(${r.index}, 'area', this.value)" class="input-cell">${escapeHtml(r.area)}</textarea></td>
                   <td class="p-2 border border-slate-200"><textarea rows="2" onchange="updateManriskField(${r.index}, 'sebab', this.value)" class="input-cell">${escapeHtml(r.sebab)}</textarea></td>
-                  <td class="p-2 border border-slate-200 text-center font-extrabold text-teal-800 bg-white sticky-col-2">${escapeHtml(r.kode)}</td>
+                  <td class="p-2 border border-slate-200 text-center font-extrabold text-maroon-900 bg-white sticky-col-2">${escapeHtml(r.kode)}</td>
                   <td class="p-2 border border-slate-200"><textarea rows="2" onchange="updateManriskField(${r.index}, 'risiko', this.value)" class="input-cell">${escapeHtml(r.risiko)}</textarea></td>
                   <td class="p-2 border border-slate-200"><textarea rows="2" onchange="updateManriskField(${r.index}, 'dampak', this.value)" class="input-cell">${escapeHtml(r.dampak)}</textarea></td>
                   <td class="p-2 border border-slate-200 formula-cell text-[11px] italic">${escapeHtml(r.pernyataanOtomatis)}</td>
@@ -1899,7 +1907,7 @@ function renderManriskTab5() {
                   <td class="p-2 border border-slate-200"><input type="text" value="${escapeHtml(r.pj)}" onchange="updateManriskField(${r.index}, 'pj', this.value)" class="input-cell" /></td>
                   <td class="p-2 border border-slate-200"><input type="text" value="${escapeHtml(r.targetWaktu)}" onchange="updateManriskField(${r.index}, 'targetWaktu', this.value)" class="input-cell" /></td>
                   <td class="p-2 border border-slate-200 text-center">
-                    <button onclick="openEditRiskModal(${r.index})" class="p-1.5 rounded bg-teal-50 text-teal-700 hover:bg-teal-100"><i class="fa-solid fa-pen-to-square"></i></button>
+                    <button onclick="openEditRiskModal(${r.index})" class="p-1.5 rounded bg-teal-50 text-maroon-800 hover:bg-teal-100"><i class="fa-solid fa-pen-to-square"></i></button>
                     <button onclick="deleteManriskRow(${r.index})" class="p-1.5 rounded bg-rose-50 text-rose-600 hover:bg-rose-100"><i class="fa-solid fa-trash-can"></i></button>
                   </td>
                 </tr>
@@ -2054,7 +2062,7 @@ function renderManriskTab6() {
         <div class="p-4 overflow-x-auto">${buildMap(true)}</div>
       </div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="bg-emerald-950 text-white px-5 py-3"><h3 class="text-sm font-bold">PETA PANAS B · RISIKO RESIDUAL TARGET</h3></div>
+        <div class="bg-olive-950 text-white px-5 py-3"><h3 class="text-sm font-bold">PETA PANAS B · RISIKO RESIDUAL TARGET</h3></div>
         <div class="p-4 overflow-x-auto">${buildMap(false)}</div>
       </div>
     </div>
@@ -2065,7 +2073,7 @@ function renderManriskTab7() {
   const enriched = getEnrichedRisks().sort((a, b) => a.rankDPC - b.rankDPC);
   return `
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-teal-900 text-white px-5 py-3.5"><h2 class="text-base font-bold">PROFIL RISIKO INSTALASI (CONTROLLABILITY 1–4, SCORING D×P×C & RANKING)</h2></div>
+      <div class="bg-maroon-900 text-white px-5 py-3.5"><h2 class="text-base font-bold">PROFIL RISIKO INSTALASI (CONTROLLABILITY 1–4, SCORING D×P×C & RANKING)</h2></div>
       <div class="overflow-x-auto">
         <table class="w-full text-xs">
           <thead class="bg-slate-100 text-slate-800 font-bold border-b border-slate-200">
@@ -2082,7 +2090,7 @@ function renderManriskTab7() {
               return `
                 <tr class="hover:bg-slate-50">
                   <td class="p-2.5 text-center font-bold">${i + 1}</td>
-                  <td class="p-2.5 text-center font-extrabold text-teal-800">${r.kode}</td>
+                  <td class="p-2.5 text-center font-extrabold text-maroon-900">${r.kode}</td>
                   <td class="p-2.5 font-semibold">${escapeHtml(r.kegiatanObj.kategori)}</td>
                   <td class="p-2.5">${escapeHtml(r.pernyataanOtomatis)}</td>
                   <td class="p-2.5 text-center font-bold">${r.inh.D}</td>
@@ -2093,7 +2101,7 @@ function renderManriskTab7() {
                       ${[1,2,3,4].map(c => `<option value="${c}" ${r.cVal === c ? 'selected' : ''}>${CONTROLLABILITY_LABELS[c]}</option>`).join('')}
                     </select>
                   </td>
-                  <td class="p-2.5 text-center font-extrabold text-indigo-900 bg-indigo-50/40">${r.dpcScore}</td>
+                  <td class="p-2.5 text-center font-extrabold text-maroon-950 bg-olive-50/60">${r.dpcScore}</td>
                   <td class="p-2.5 text-center"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full font-extrabold ${r.rankDPC <= 3 ? 'bg-rose-600 text-white' : 'bg-slate-200 text-slate-800'}">#${r.rankDPC}</span></td>
                 </tr>
               `;
@@ -2109,7 +2117,7 @@ function renderManriskTab8() {
   const enriched = getEnrichedRisks();
   return `
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-teal-900 text-white px-5 py-3.5"><h2 class="text-base font-bold">RENCANA PENANGANAN RISIKO</h2></div>
+      <div class="bg-maroon-900 text-white px-5 py-3.5"><h2 class="text-base font-bold">RENCANA PENANGANAN RISIKO</h2></div>
       <div class="overflow-x-auto max-h-[70vh]">
         <table class="text-xs border-collapse" style="min-width: 2100px;">
           <thead class="sticky top-0 bg-slate-100 text-slate-800 font-bold border-b-2 border-slate-300">
@@ -2124,7 +2132,7 @@ function renderManriskTab8() {
               const st = getLevelStyle(r.inh.level);
               return `
                 <tr class="align-top">
-                  <td class="p-2 border text-center font-extrabold text-teal-800">${r.kode}</td>
+                  <td class="p-2 border text-center font-extrabold text-maroon-900">${r.kode}</td>
                   <td class="p-2 border formula-cell font-semibold">${escapeHtml(r.kegiatanObj.nama)}</td>
                   <td class="p-2 border">${escapeHtml(r.risiko)} <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${st.bg} ${st.text}">${r.inh.level} (${r.inh.skor})</span></td>
                   <td class="p-2 border formula-cell">${escapeHtml(r.pengendalianSaatIni)}</td>
@@ -2148,7 +2156,7 @@ function renderManriskTab9() {
   const enriched = getEnrichedRisks();
   return `
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-teal-900 text-white px-5 py-3.5"><h2 class="text-base font-bold">PEMANTAUAN PENGENDALIAN RISIKO</h2></div>
+      <div class="bg-maroon-900 text-white px-5 py-3.5"><h2 class="text-base font-bold">PEMANTAUAN PENGENDALIAN RISIKO</h2></div>
       <div class="overflow-x-auto max-h-[70vh]">
         <table class="text-xs border-collapse" style="min-width: 1850px;">
           <thead class="sticky top-0 bg-slate-100 text-slate-800 font-bold border-b-2 border-slate-300">
@@ -2161,7 +2169,7 @@ function renderManriskTab9() {
           <tbody class="divide-y divide-slate-200">
             ${enriched.map(r => `
               <tr class="align-top">
-                <td class="p-2 border text-center font-extrabold text-teal-800">${r.kode}</td>
+                <td class="p-2 border text-center font-extrabold text-maroon-900">${r.kode}</td>
                 <td class="p-2 border formula-cell">${escapeHtml(r.risiko)}</td>
                 <td class="p-2 border formula-cell">${escapeHtml(r.pengendalianHarusAda || r.uraianPenanganan)}</td>
                 <td class="p-2 border"><textarea rows="2" onchange="updateManriskField(${r.index}, 'realisasiPemantauan', this.value)" class="input-cell">${escapeHtml(r.realisasiPemantauan || '')}</textarea></td>
@@ -2184,7 +2192,7 @@ function renderManriskTab10() {
   const p = masterState.manrisk.pengaturan;
   return `
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-teal-900 text-white px-5 py-3.5"><h2 class="text-base font-bold">LAPORAN PEMANTAUAN MANAJEMEN RISIKO</h2></div>
+      <div class="bg-maroon-900 text-white px-5 py-3.5"><h2 class="text-base font-bold">LAPORAN PEMANTAUAN MANAJEMEN RISIKO</h2></div>
       <div class="overflow-x-auto">
         <table class="w-full text-xs border-collapse">
           <thead class="bg-slate-100 text-slate-800 font-bold border-b-2 border-slate-300">
@@ -2200,7 +2208,7 @@ function renderManriskTab10() {
               const st = getLevelStyle(terkini);
               return `
                 <tr class="align-top">
-                  <td class="p-2 border text-center font-extrabold text-teal-800">${r.kode}</td>
+                  <td class="p-2 border text-center font-extrabold text-maroon-900">${r.kode}</td>
                   <td class="p-2 border formula-cell">${escapeHtml(r.risiko)}</td>
                   <td class="p-2 border formula-cell">${escapeHtml(r.pengendalianHarusAda || r.uraianPenanganan)}</td>
                   <td class="p-2 border"><textarea rows="2" onchange="updateManriskField(${r.index}, 'outputLaporan', this.value)" class="input-cell">${escapeHtml(r.outputLaporan || '')}</textarea></td>
@@ -2236,12 +2244,12 @@ function renderPmkpTab1() {
   const p = masterState.pmkp.pengaturan;
   return `
     <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-emerald-900 text-white px-5 py-3.5 flex items-center justify-between">
+      <div class="bg-olive-900 text-white px-5 py-3.5 flex items-center justify-between">
         <div>
           <span class="text-[11px] font-bold uppercase text-emerald-200">PMKP Sheet 1 · Konfigurasi & Standar Target</span>
           <h2 class="text-base font-bold">PENGATURAN PMKP LABORATORIUM PATOLOGI KLINIK</h2>
         </div>
-        <span class="text-xs bg-emerald-800 px-2.5 py-1 rounded-lg">Editable</span>
+        <span class="text-xs bg-olive-800 px-2.5 py-1 rounded-lg">Editable</span>
       </div>
       <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
         <div class="space-y-3">
@@ -2284,7 +2292,7 @@ function renderPmkpTab2() {
 
   return `
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-emerald-900 text-white px-5 py-3.5">
+      <div class="bg-olive-900 text-white px-5 py-3.5">
         <span class="text-[11px] font-bold uppercase text-emerald-200">PMKP Sheet 2 · Standar Pelayanan Minimal (Kepmenkes 129/2018)</span>
         <h2 class="text-base font-bold">REKAPITULASI CAPAIAN SPM LABORATORIUM PATOLOGI KLINIK TAHUN ${p.tahun}</h2>
       </div>
@@ -2385,13 +2393,13 @@ function renderPmkpTabMonthly(seriesKey, title, numLabel, denLabel, targetVal, d
 
   return `
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-emerald-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="bg-olive-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
         <div>
           <span class="text-[11px] font-bold uppercase text-emerald-200">Pemantauan Bulanan Tahun ${masterState.pmkp.pengaturan.tahun}</span>
           <h2 class="text-base font-bold">${title}</h2>
         </div>
         <div class="flex items-center gap-3 text-xs">
-          <span class="bg-emerald-800 px-3 py-1 rounded-lg font-bold">Standar: ${direction === 'higher' ? '≥' : '≤'} ${targetVal}%</span>
+          <span class="bg-olive-800 px-3 py-1 rounded-lg font-bold">Standar: ${direction === 'higher' ? '≥' : '≤'} ${targetVal}%</span>
           <span class="bg-white/15 px-3 py-1 rounded-lg font-bold">Rata-rata Tahunan: ${fmtPct(stats.fullYear)}</span>
         </div>
       </div>
@@ -2513,7 +2521,7 @@ function renderPmkpTab8Grafik() {
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="bg-emerald-900 text-white px-5 py-3"><h3 class="text-sm font-bold">DATA GRAFIK — REKAP CAPAIAN BULANAN SELURUH INDIKATOR (%)</h3></div>
+        <div class="bg-olive-900 text-white px-5 py-3"><h3 class="text-sm font-bold">DATA GRAFIK — REKAP CAPAIAN BULANAN SELURUH INDIKATOR (%)</h3></div>
         <div class="overflow-x-auto p-4">
           <table class="w-full text-xs border-collapse border border-slate-300">
             <thead class="bg-slate-100 font-bold">
@@ -2549,10 +2557,10 @@ function initPmkpCharts() {
     data: {
       labels,
       datasets: [
-        { label: 'Waktu Tunggu (%)', data: calcPmkpSeriesStats(pm.waktuTunggu).monthlyPcts, borderColor: '#0284c7', backgroundColor: '#0284c7', tension: 0.25, spanGaps: false },
-        { label: 'TAT Cito Tepat (%)', data: calcPmkpSeriesStats(pm.tatCito).monthlyPcts, borderColor: '#059669', backgroundColor: '#059669', tension: 0.25, spanGaps: false },
-        { label: 'Ekspertisi (%)', data: calcPmkpSeriesStats(pm.ekspertisi).monthlyPcts, borderColor: '#7c3aed', backgroundColor: '#7c3aed', tension: 0.25, spanGaps: false },
-        { label: 'Tidak Ada Salah Serah (%)', data: calcPmkpSeriesStats(pm.salahSerah).monthlyPcts, borderColor: '#d97706', backgroundColor: '#d97706', tension: 0.25, spanGaps: false }
+        { label: 'Waktu Tunggu (%)', data: calcPmkpSeriesStats(pm.waktuTunggu).monthlyPcts, borderColor: '#556b2f', backgroundColor: '#556b2f', tension: 0.25, spanGaps: false },
+        { label: 'TAT Cito Tepat (%)', data: calcPmkpSeriesStats(pm.tatCito).monthlyPcts, borderColor: '#7f1d2d', backgroundColor: '#7f1d2d', tension: 0.25, spanGaps: false },
+        { label: 'Ekspertisi (%)', data: calcPmkpSeriesStats(pm.ekspertisi).monthlyPcts, borderColor: '#3d4e21', backgroundColor: '#3d4e21', tension: 0.25, spanGaps: false },
+        { label: 'Tidak Ada Salah Serah (%)', data: calcPmkpSeriesStats(pm.salahSerah).monthlyPcts, borderColor: '#992438', backgroundColor: '#992438', tension: 0.25, spanGaps: false }
       ]
     },
     options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 60, max: 102 } } }
@@ -2563,7 +2571,7 @@ function initPmkpCharts() {
     data: {
       labels,
       datasets: [
-        { label: 'Angka Kerusakan Sampel (%)', data: calcPmkpSeriesStats(pm.kerusakanSampel).monthlyPcts, backgroundColor: '#f43f5e', borderRadius: 6 }
+        { label: 'Angka Kerusakan Sampel (%)', data: calcPmkpSeriesStats(pm.kerusakanSampel).monthlyPcts, backgroundColor: '#7f1d2d', borderRadius: 6 }
       ]
     },
     options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
@@ -2604,15 +2612,15 @@ function renderEvaporTab1Rekap() {
 
   return `
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-indigo-950 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="bg-maroon-950 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <span class="text-[11px] font-bold uppercase text-indigo-200">Evapor Sheet 1 · Rekapitulasi Evaluasi Kinerja Kumulatif ${y}</span>
           <h2 class="text-base font-bold">REKAP EVALUASI &amp; PELAPORAN (EVAPOR) INSTALASI LAB PATOLOGI KLINIK</h2>
         </div>
-        <div class="flex items-center gap-2 bg-indigo-900/90 px-3 py-1.5 rounded-xl border border-indigo-700">
-          <label class="text-xs font-bold text-indigo-200">Sumber TAT Indikator WTL:</label>
+        <div class="flex items-center gap-2 bg-maroon-900/90 px-3 py-1.5 rounded-xl border border-olive-700">
+          <label class="text-xs font-bold text-olive-200">Sumber TAT Indikator WTL:</label>
           <select onchange="masterState.evapor.sumberTatWtl = this.value; saveMasterState(); renderActiveView();"
-            class="text-xs font-extrabold bg-amber-100 text-blue-800 rounded-lg px-2.5 py-1">
+            class="text-xs font-extrabold bg-olive-100 text-maroon-900 rounded-lg px-2.5 py-1">
             <option value="TAT 140 menit" ${ev.sumberTatWtl === 'TAT 140 menit' ? 'selected' : ''}>TAT 140 menit</option>
             <option value="TAT 120 menit" ${ev.sumberTatWtl === 'TAT 120 menit' ? 'selected' : ''}>TAT 120 menit</option>
           </select>
@@ -2625,7 +2633,7 @@ function renderEvaporTab1Rekap() {
             <tr>
               <th class="p-2.5 border border-slate-300 text-center w-12">No</th>
               <th class="p-2.5 border border-slate-300 text-left min-w-[280px]">Indikator &amp; Parameter Evaluasi Kinerja</th>
-              ${periods.map(p => `<th class="p-2.5 border border-slate-300 text-center min-w-[140px] ${p.name.includes('Berjalan') ? 'bg-indigo-50 text-indigo-950' : ''}">${p.name}</th>`).join('')}
+              ${periods.map(p => `<th class="p-2.5 border border-slate-300 text-center min-w-[140px] ${p.name.includes('Berjalan') ? 'bg-olive-50 text-maroon-900' : ''}">${p.name}</th>`).join('')}
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200">
@@ -2635,31 +2643,31 @@ function renderEvaporTab1Rekap() {
             <tr><td class="p-2 border"></td><td class="p-2 border">Jumlah Hari Kalender</td>${periods.map(p => `<td class="p-2 border text-center">${p.data.calendarDays} hari</td>`).join('')}</tr>
             <tr><td class="p-2 border"></td><td class="p-2 border">Rata-rata Pemeriksaan / Hari (${y} vs Baseline ${ev.baselinePrevYear.tahunPembanding}: <b>${tw1.basePrevDaily.toFixed(2)}</b>/hari)</td>${periods.map(p => `<td class="p-2 border text-right">${p.data.dailyCurr.toFixed(2)}</td>`).join('')}</tr>
             <tr><td class="p-2 border"></td><td class="p-2 border font-semibold">Rasio Pertumbuhan PL (${y} ÷ ${ev.baselinePrevYear.tahunPembanding})</td>${periods.map(p => `<td class="p-2 border text-center font-bold">${(p.data.ratioPL * 100).toFixed(2)}%</td>`).join('')}</tr>
-            <tr class="bg-indigo-50/70 font-extrabold"><td class="p-2 border"></td><td class="p-2 border text-indigo-950">SKOR INDIKATOR 1 (PL)</td>${periods.map(p => `<td class="p-2 border text-center text-indigo-900 text-sm">${p.data.skorPL.toFixed(2)}</td>`).join('')}</tr>
+            <tr class="bg-indigo-50/70 font-extrabold"><td class="p-2 border"></td><td class="p-2 border text-maroon-950">SKOR INDIKATOR 1 (PL)</td>${periods.map(p => `<td class="p-2 border text-center text-indigo-900 text-sm">${p.data.skorPL.toFixed(2)}</td>`).join('')}</tr>
 
             <!-- INDIKATOR 2: PPL -->
             <tr class="bg-slate-800 text-white font-bold"><td class="p-2 border text-center">2</td><td colspan="6" class="p-2 border">ANGKA PENGULANGAN PEMERIKSAAN / DUPLO (PPL) — Bobot Maksimal 2.00</td></tr>
             <tr><td class="p-2 border"></td><td class="p-2 border">Jumlah Pemeriksaan Duplo</td>${periods.map(p => `<td class="p-2 border text-right font-semibold">${p.data.totalDuplo.toLocaleString('id-ID')}</td>`).join('')}</tr>
             <tr><td class="p-2 border"></td><td class="p-2 border font-semibold">Persentase Pengulangan (Duplo ÷ Total Pemeriksaan)</td>${periods.map(p => `<td class="p-2 border text-center font-bold">${(p.data.ratePPL * 100).toFixed(3)}%</td>`).join('')}</tr>
-            <tr class="bg-indigo-50/70 font-extrabold"><td class="p-2 border"></td><td class="p-2 border text-indigo-950">SKOR INDIKATOR 2 (PPL)</td>${periods.map(p => `<td class="p-2 border text-center text-indigo-900 text-sm">${p.data.skorPPL.toFixed(2)}</td>`).join('')}</tr>
+            <tr class="bg-indigo-50/70 font-extrabold"><td class="p-2 border"></td><td class="p-2 border text-maroon-950">SKOR INDIKATOR 2 (PPL)</td>${periods.map(p => `<td class="p-2 border text-center text-indigo-900 text-sm">${p.data.skorPPL.toFixed(2)}</td>`).join('')}</tr>
 
             <!-- INDIKATOR 3: WTHL -->
             <tr class="bg-slate-800 text-white font-bold"><td class="p-2 border text-center">3</td><td colspan="6" class="p-2 border">WAKTU TUNGGU HASIL NILAI KRITIS &lt; 30 MENIT (WTHL) — Bobot Maksimal 1.00</td></tr>
             <tr><td class="p-2 border"></td><td class="p-2 border">Jumlah Hasil Nilai Kritis Terlapor &lt; 30 Menit / Total Kritis</td>${periods.map(p => `<td class="p-2 border text-center">${p.data.totalTerlapor30.toLocaleString('id-ID')} / ${p.data.totalKritis.toLocaleString('id-ID')}</td>`).join('')}</tr>
             <tr><td class="p-2 border"></td><td class="p-2 border font-semibold">Persentase Pelaporan Nilai Kritis Tepat Waktu</td>${periods.map(p => `<td class="p-2 border text-center font-bold">${(p.data.rateWTHL * 100).toFixed(2)}%</td>`).join('')}</tr>
-            <tr class="bg-indigo-50/70 font-extrabold"><td class="p-2 border"></td><td class="p-2 border text-indigo-950">SKOR INDIKATOR 3 (WTHL)</td>${periods.map(p => `<td class="p-2 border text-center text-indigo-900 text-sm">${p.data.skorWTHL.toFixed(2)}</td>`).join('')}</tr>
+            <tr class="bg-indigo-50/70 font-extrabold"><td class="p-2 border"></td><td class="p-2 border text-maroon-950">SKOR INDIKATOR 3 (WTHL)</td>${periods.map(p => `<td class="p-2 border text-center text-indigo-900 text-sm">${p.data.skorWTHL.toFixed(2)}</td>`).join('')}</tr>
 
             <!-- INDIKATOR 4: WTL -->
             <tr class="bg-slate-800 text-white font-bold"><td class="p-2 border text-center">4</td><td colspan="6" class="p-2 border">WAKTU TUNGGU HASIL LABORATORIUM (WTL — ${ev.sumberTatWtl}) — Bobot Maksimal 1.00</td></tr>
             <tr><td class="p-2 border"></td><td class="p-2 border">Rata-rata Tertimbang TAT (Jam Desimal &amp; Format hh:mm)</td>${periods.map(p => `<td class="p-2 border text-center font-bold">${p.data.avgHoursWTL.toFixed(2)} jam (${formatHoursToHHMM(p.data.avgHoursWTL)})</td>`).join('')}</tr>
             <tr><td class="p-2 border"></td><td class="p-2 border">Ketepatan TAT Sesuai Target (${ev.sumberTatWtl})</td>${periods.map(p => `<td class="p-2 border text-center">${p.data.pctTatTepat.toFixed(2)}%</td>`).join('')}</tr>
-            <tr class="bg-indigo-50/70 font-extrabold"><td class="p-2 border"></td><td class="p-2 border text-indigo-950">SKOR INDIKATOR 4 (WTL)</td>${periods.map(p => `<td class="p-2 border text-center text-indigo-900 text-sm">${p.data.skorWTL.toFixed(2)}</td>`).join('')}</tr>
+            <tr class="bg-indigo-50/70 font-extrabold"><td class="p-2 border"></td><td class="p-2 border text-maroon-950">SKOR INDIKATOR 4 (WTL)</td>${periods.map(p => `<td class="p-2 border text-center text-indigo-900 text-sm">${p.data.skorWTL.toFixed(2)}</td>`).join('')}</tr>
 
             <!-- TOTAL SKOR EVAPOR -->
-            <tr class="bg-indigo-950 text-white font-black text-sm">
-              <td class="p-3 border border-indigo-800 text-center">∑</td>
+            <tr class="bg-maroon-950 text-white font-black text-sm">
+              <td class="p-3 border border-olive-700 text-center">∑</td>
               <td class="p-3 border border-indigo-800">TOTAL SKOR EVALUASI KINERJA (MAKSIMAL 5.00)</td>
-              ${periods.map(p => `<td class="p-3 border border-indigo-800 text-center text-base text-amber-300">${p.data.totalSkor.toFixed(2)}</td>`).join('')}
+              ${periods.map(p => `<td class="p-3 border border-olive-700 text-center text-base text-olive-200">${p.data.totalSkor.toFixed(2)}</td>`).join('')}
             </tr>
           </tbody>
         </table>
@@ -2682,12 +2690,12 @@ function renderEvaporTabTat(key, minutes) {
 
   return `
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-indigo-950 text-white px-5 py-3.5 flex items-center justify-between">
+      <div class="bg-maroon-950 text-white px-5 py-3.5 flex items-center justify-between">
         <div>
           <span class="text-[11px] font-bold uppercase text-indigo-200">Evapor · Data Turn Around Time (TAT) Tahun ${y}</span>
           <h2 class="text-base font-bold">REKAPITULASI TAT &lt; ${minutes} MENIT TAHUN ${y}</h2>
         </div>
-        <span class="text-xs bg-indigo-800 px-3 py-1 rounded-lg font-bold">Rata-rata: ${formatHoursToHHMM(avgJam)} (${avgPct.toFixed(2)}%)</span>
+        <span class="text-xs bg-olive-800 px-3 py-1 rounded-lg font-bold">Rata-rata: ${formatHoursToHHMM(avgJam)} (${avgPct.toFixed(2)}%)</span>
       </div>
       <div class="overflow-x-auto p-4">
         <table class="w-full text-xs border-collapse border border-slate-300">
@@ -2719,12 +2727,12 @@ function renderEvaporTabTat(key, minutes) {
                   <td class="p-2 border border-slate-300"><input type="number" step="0.01" value="${r.totalWaktuJam !== null ? r.totalWaktuJam : ''}" onchange="updateEvaporTat('${key}', ${i}, 'totalWaktuJam', this.value)" class="input-cell text-right font-bold" /></td>
                   <td class="p-2 border border-slate-300 formula-cell text-center">${rJam !== null ? rJam.toFixed(2) : '-'}</td>
                   <td class="p-2 border border-slate-300 formula-cell text-center font-bold">${formatHoursToHHMM(rJam)}</td>
-                  <td class="p-2 border border-slate-300 formula-cell text-center font-extrabold text-indigo-900">${pct !== null ? pct.toFixed(2) + '%' : '-'}</td>
+                  <td class="p-2 border border-slate-300 formula-cell text-center font-extrabold text-maroon-950">${pct !== null ? pct.toFixed(2) + '%' : '-'}</td>
                 </tr>
               `;
             }).join('')}
           </tbody>
-          <tfoot class="bg-indigo-50 font-extrabold text-slate-900">
+          <tfoot class="bg-olive-50 font-extrabold text-slate-900">
             <tr>
               <td colspan="2" class="p-2.5 border border-slate-300 text-right">TOTAL / RATA-RATA TERTIMBANG</td>
               <td class="p-2.5 border border-slate-300 text-right">${sumPasien.toLocaleString('id-ID')}</td>
@@ -2732,7 +2740,7 @@ function renderEvaporTabTat(key, minutes) {
               <td class="p-2.5 border border-slate-300 text-right">${sumJam.toFixed(2)}</td>
               <td class="p-2.5 border border-slate-300 text-center">${avgJam.toFixed(2)}</td>
               <td class="p-2.5 border border-slate-300 text-center">${formatHoursToHHMM(avgJam)}</td>
-              <td class="p-2.5 border border-slate-300 text-center text-indigo-950">${avgPct.toFixed(2)}%</td>
+              <td class="p-2.5 border border-slate-300 text-center text-maroon-950">${avgPct.toFixed(2)}%</td>
             </tr>
           </tfoot>
         </table>
@@ -2756,12 +2764,12 @@ function renderEvaporTabDuplo() {
 
   return `
     <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-indigo-950 text-white px-5 py-3.5 flex items-center justify-between">
+      <div class="bg-maroon-950 text-white px-5 py-3.5 flex items-center justify-between">
         <div>
           <span class="text-[11px] font-bold uppercase text-indigo-200">Evapor Sheet 4 · Indikator PPL</span>
           <h2 class="text-base font-bold">PEMERIKSAAN DUPLO (PENGULANGAN) TAHUN ${y}</h2>
         </div>
-        <span class="text-xs bg-indigo-800 px-3 py-1 rounded-lg font-bold">Total Duplo: ${totalDuplo} (${totalPem > 0 ? ((totalDuplo / totalPem) * 100).toFixed(3) : 0}%)</span>
+        <span class="text-xs bg-olive-800 px-3 py-1 rounded-lg font-bold">Total Duplo: ${totalDuplo} (${totalPem > 0 ? ((totalDuplo / totalPem) * 100).toFixed(3) : 0}%)</span>
       </div>
       <div class="p-4 overflow-x-auto">
         <table class="w-full text-xs border-collapse border border-slate-300">
@@ -2790,7 +2798,7 @@ function renderEvaporTabDuplo() {
               `;
             }).join('')}
           </tbody>
-          <tfoot class="bg-indigo-50 font-extrabold">
+          <tfoot class="bg-olive-50 font-extrabold">
             <tr>
               <td colspan="2" class="p-2.5 border border-slate-300 text-right">TOTAL TAHUN ${y}</td>
               <td class="p-2.5 border border-slate-300 text-right">${totalDuplo.toLocaleString('id-ID')}</td>
@@ -2812,12 +2820,12 @@ function renderEvaporTabNilaiKritis() {
 
   return `
     <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-indigo-950 text-white px-5 py-3.5 flex items-center justify-between">
+      <div class="bg-maroon-950 text-white px-5 py-3.5 flex items-center justify-between">
         <div>
           <span class="text-[11px] font-bold uppercase text-indigo-200">Evapor Sheet 5 · Indikator WTHL</span>
           <h2 class="text-base font-bold">PELAPORAN NILAI KRITIS LABORATORIUM (&lt; 30 MENIT) TAHUN ${y}</h2>
         </div>
-        <span class="text-xs bg-indigo-800 px-3 py-1 rounded-lg font-bold">Capaian: ${sumKritis > 0 ? ((sumTerlapor / sumKritis) * 100).toFixed(2) : 0}%</span>
+        <span class="text-xs bg-olive-800 px-3 py-1 rounded-lg font-bold">Capaian: ${sumKritis > 0 ? ((sumTerlapor / sumKritis) * 100).toFixed(2) : 0}%</span>
       </div>
       <div class="p-4 overflow-x-auto">
         <table class="w-full text-xs border-collapse border border-slate-300">
@@ -2846,7 +2854,7 @@ function renderEvaporTabNilaiKritis() {
               `;
             }).join('')}
           </tbody>
-          <tfoot class="bg-indigo-50 font-extrabold">
+          <tfoot class="bg-olive-50 font-extrabold">
             <tr>
               <td colspan="2" class="p-2.5 border border-slate-300 text-right">TOTAL TAHUN ${y}</td>
               <td class="p-2.5 border border-slate-300 text-right">${sumKritis.toLocaleString('id-ID')}</td>
@@ -2871,12 +2879,12 @@ function renderEvaporTabJumlahPemeriksaan() {
 
   return `
     <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-indigo-950 text-white px-5 py-3.5 flex items-center justify-between">
+      <div class="bg-maroon-950 text-white px-5 py-3.5 flex items-center justify-between">
         <div>
           <span class="text-[11px] font-bold uppercase text-indigo-200">Evapor Sheet 6 · Indikator PL</span>
           <h2 class="text-base font-bold">JUMLAH PEMERIKSAAN LABORATORIUM TAHUN ${y}</h2>
         </div>
-        <span class="text-xs bg-indigo-800 px-3 py-1 rounded-lg font-bold">Total: ${sumAll.toLocaleString('id-ID')} Tes</span>
+        <span class="text-xs bg-olive-800 px-3 py-1 rounded-lg font-bold">Total: ${sumAll.toLocaleString('id-ID')} Tes</span>
       </div>
       <div class="p-4 overflow-x-auto space-y-4">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center text-xs">
@@ -2904,7 +2912,7 @@ function renderEvaporTabJumlahPemeriksaan() {
               </tr>
             `).join('')}
           </tbody>
-          <tfoot class="bg-indigo-50 font-extrabold">
+          <tfoot class="bg-olive-50 font-extrabold">
             <tr>
               <td colspan="2" class="p-2.5 border border-slate-300 text-right">TOTAL PEMERIKSAAN ${y}</td>
               <td class="p-2.5 border border-slate-300 text-right text-sm">${sumAll.toLocaleString('id-ID')}</td>
@@ -2931,7 +2939,7 @@ function renderEvaporTab7LabKlinik() {
       <!-- 4 Tabel Pedoman Scoring Evapor -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <h4 class="font-extrabold text-indigo-900 mb-2">1. Pedoman Skor PL (Pertumbuhan)</h4>
+          <h4 class="font-extrabold text-maroon-950 mb-2">1. Pedoman Skor PL (Pertumbuhan)</h4>
           <ul class="space-y-1 text-slate-700">
             <li>• Rasio ≥ 115% → <b>Skor 1.00</b></li>
             <li>• Rasio 105% – 114.9% → <b>Skor 0.75</b></li>
@@ -2941,7 +2949,7 @@ function renderEvaporTab7LabKlinik() {
           </ul>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <h4 class="font-extrabold text-indigo-900 mb-2">2. Pedoman Skor PPL (Duplo)</h4>
+          <h4 class="font-extrabold text-maroon-950 mb-2">2. Pedoman Skor PPL (Duplo)</h4>
           <ul class="space-y-1 text-slate-700">
             <li>• Angka Duplo ≤ 0.50% → <b>Skor 2.00</b></li>
             <li>• Angka Duplo 0.51% – 1.00% → <b>Skor 1.50</b></li>
@@ -2950,7 +2958,7 @@ function renderEvaporTab7LabKlinik() {
           </ul>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <h4 class="font-extrabold text-indigo-900 mb-2">3. Pedoman Skor WTHL (Nilai Kritis)</h4>
+          <h4 class="font-extrabold text-maroon-950 mb-2">3. Pedoman Skor WTHL (Nilai Kritis)</h4>
           <ul class="space-y-1 text-slate-700">
             <li>• Terlapor &lt;30 mnt = 100% → <b>Skor 1.00</b></li>
             <li>• 95.0% – 99.9% → <b>Skor 0.75</b></li>
@@ -2959,7 +2967,7 @@ function renderEvaporTab7LabKlinik() {
           </ul>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <h4 class="font-extrabold text-indigo-900 mb-2">4. Pedoman Skor WTL (TAT)</h4>
+          <h4 class="font-extrabold text-maroon-950 mb-2">4. Pedoman Skor WTL (TAT)</h4>
           <ul class="space-y-1 text-slate-700">
             <li>• Rata-rata TAT ≤ 1.50 jam → <b>Skor 1.00</b></li>
             <li>• 1.51 – 2.00 jam → <b>Skor 0.80</b></li>
@@ -2985,16 +2993,16 @@ function renderEvaporTab7LabKlinik() {
               onchange="masterState.evapor.baselinePrevYear.hariKalenderPrev = Number(this.value); saveMasterState(); renderActiveView();"
               class="input-cell font-bold" />
           </div>
-          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
-            <span class="text-indigo-700 font-semibold block">Rata-rata Harian Pembanding:</span>
-            <span class="text-base font-black text-indigo-950">${(ev.baselinePrevYear.totalPemeriksaanPrev / (ev.baselinePrevYear.hariKalenderPrev || 365)).toFixed(2)} pemeriksaan / hari</span>
+          <div class="p-3 rounded-xl bg-olive-50 border border-olive-200">
+            <span class="text-olive-800 font-semibold block">Rata-rata Harian Pembanding:</span>
+            <span class="text-base font-black text-maroon-950">${(ev.baselinePrevYear.totalPemeriksaanPrev / (ev.baselinePrevYear.hariKalenderPrev || 365)).toFixed(2)} pemeriksaan / hari</span>
           </div>
         </div>
       </div>
 
       <!-- Tabel Historis Multi-Tahun -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="bg-indigo-950 text-white px-5 py-3"><h3 class="text-sm font-bold">DATA HISTORIS &amp; TREN MULTI-TAHUN LAB PATOLOGI KLINIK</h3></div>
+        <div class="bg-maroon-950 text-white px-5 py-3"><h3 class="text-sm font-bold">DATA HISTORIS &amp; TREN MULTI-TAHUN LAB PATOLOGI KLINIK</h3></div>
         <div class="p-4 overflow-x-auto">
           <table class="w-full text-xs border-collapse border border-slate-300">
             <thead class="bg-slate-100 font-bold">
@@ -3008,22 +3016,22 @@ function renderEvaporTab7LabKlinik() {
               <tr>
                 <td class="p-2.5 border border-slate-300 font-bold">Total Pemeriksaan Laboratorium</td>
                 ${ev.historisRows.map((hr, idx) => `<td class="p-2 border border-slate-300"><input type="number" value="${hr.jumlahPemeriksaan}" onchange="updateEvaporHistRow(${idx}, 'jumlahPemeriksaan', Number(this.value))" class="input-cell text-right font-bold" /></td>`).join('')}
-                <td class="p-2.5 border border-slate-300 formula-cell text-right font-extrabold text-indigo-900">${evCurr.totalPem.toLocaleString('id-ID')}</td>
+                <td class="p-2.5 border border-slate-300 formula-cell text-right font-extrabold text-maroon-950">${evCurr.totalPem.toLocaleString('id-ID')}</td>
               </tr>
               <tr>
                 <td class="p-2.5 border border-slate-300 font-bold">Jumlah Pemeriksaan Duplo</td>
                 ${ev.historisRows.map((hr, idx) => `<td class="p-2 border border-slate-300"><input type="number" value="${hr.jumlahDuplo}" onchange="updateEvaporHistRow(${idx}, 'jumlahDuplo', Number(this.value))" class="input-cell text-right font-bold" /></td>`).join('')}
-                <td class="p-2.5 border border-slate-300 formula-cell text-right font-extrabold text-indigo-900">${evCurr.totalDuplo.toLocaleString('id-ID')}</td>
+                <td class="p-2.5 border border-slate-300 formula-cell text-right font-extrabold text-maroon-950">${evCurr.totalDuplo.toLocaleString('id-ID')}</td>
               </tr>
               <tr>
                 <td class="p-2.5 border border-slate-300 font-bold">Jumlah Hasil Nilai Kritis</td>
                 ${ev.historisRows.map((hr, idx) => `<td class="p-2 border border-slate-300"><input type="number" value="${hr.nilaiKritis}" onchange="updateEvaporHistRow(${idx}, 'nilaiKritis', Number(this.value))" class="input-cell text-right font-bold" /></td>`).join('')}
-                <td class="p-2.5 border border-slate-300 formula-cell text-right font-extrabold text-indigo-900">${evCurr.totalKritis.toLocaleString('id-ID')}</td>
+                <td class="p-2.5 border border-slate-300 formula-cell text-right font-extrabold text-maroon-950">${evCurr.totalKritis.toLocaleString('id-ID')}</td>
               </tr>
               <tr>
                 <td class="p-2.5 border border-slate-300 font-bold">Rata-rata TAT (Jam Desimal)</td>
                 ${ev.historisRows.map((hr, idx) => `<td class="p-2 border border-slate-300"><input type="number" step="0.01" value="${hr.rataTatJam}" onchange="updateEvaporHistRow(${idx}, 'rataTatJam', Number(this.value))" class="input-cell text-right font-bold" /></td>`).join('')}
-                <td class="p-2.5 border border-slate-300 formula-cell text-right font-extrabold text-indigo-900">${evCurr.avgHoursWTL.toFixed(2)} jam</td>
+                <td class="p-2.5 border border-slate-300 formula-cell text-right font-extrabold text-maroon-950">${evCurr.avgHoursWTL.toFixed(2)} jam</td>
               </tr>
             </tbody>
           </table>
@@ -3476,7 +3484,7 @@ function handleExportPDF() {
         head: [['Kode', 'Kegiatan', 'Pernyataan Risiko', 'Skor Inh', 'Level Inh', 'Penanganan', 'Skor Res', 'Level Res', 'PJ']],
         body: enriched.map(r => [r.kode, r.kegiatanObj.nama, r.pernyataanOtomatis, r.inh.skor, r.inh.level, r.uraianPenanganan, r.res.skor, r.res.level, r.pj]),
         styles: { fontSize: 6.5, cellPadding: 1.5 },
-        headStyles: { fillColor: [19, 78, 74] }
+        headStyles: { fillColor: [92, 22, 34] }
       });
     }
 
@@ -3503,7 +3511,7 @@ function handleExportPDF() {
           ['Kepuasan Pelanggan', '> 80%', f(h.kepuasan.h0), f(h.kepuasan.h1), f(h.kepuasan.h2), f(h.kepuasan.h3), f(h.kepuasan.sem1), f(h.kepuasan.sem2), f((Number(h.kepuasan.sem1||0) + Number(h.kepuasan.sem2||0))/2)]
         ],
         styles: { fontSize: 7.5, cellPadding: 2 },
-        headStyles: { fillColor: [6, 95, 70] }
+        headStyles: { fillColor: [61, 78, 33] }
       });
     }
 
@@ -3528,7 +3536,7 @@ function handleExportPDF() {
           ['TOTAL SKOR EVALUASI KINERJA', tw1.totalSkor.toFixed(2), tw2.totalSkor.toFixed(2), tw3.totalSkor.toFixed(2), full.totalSkor.toFixed(2)]
         ],
         styles: { fontSize: 7.5, cellPadding: 2 },
-        headStyles: { fillColor: [30, 27, 75] }
+        headStyles: { fillColor: [59, 13, 20] }
       });
     }
 
