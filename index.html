@@ -1413,7 +1413,7 @@
     <div class="modal-card" style="max-width:440px;">
       <h3 id="resetModalTitle" class="card-heading" style="color:var(--maroon);">Reset Semua Data ke Default?</h3>
       <p class="muted-text" style="margin-top:8px;">
-        Seluruh input manual pada Manrisk, PMKP, Evapor, serta catatan Home, reminder, dan sticky notes akan dikembalikan ke nilai bawaan.
+        Seluruh input manual pada Manrisk, PMKP, Evapor, serta catatan Home, reminder, dan sticky notes akan dikembalikan ke nilai bawaan. Perubahan nama dan indikator PMKP baru juga ikut dihapus.
       </p>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
         <button type="button" class="btn btn-outline" onclick="closeResetModal()">Batal</button>
@@ -1424,6 +1424,71 @@
 
   <!-- TOAST AREA -->
   <div id="toastArea" class="toast-container" aria-live="polite"></div>
+
+  <div id="indModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="indModalTitle">
+    <div class="modal-card" style="max-width:600px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;">
+        <h3 id="indModalTitle" class="section-heading">Tambah Indikator Baru</h3>
+        <button type="button" class="btn btn-sm btn-outline" onclick="closeIndicatorModal()" aria-label="Tutup">✕</button>
+      </div>
+      <form id="indModalForm" class="stack-md" onsubmit="submitIndicatorModal(event)">
+        <input type="hidden" id="indId" />
+        <div class="form-group">
+          <label class="form-label" for="indName">Nama indikator</label>
+          <input id="indName" class="field-input" maxlength="120" required placeholder="Contoh: Ketepatan Identifikasi Pasien" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="indSubtitle">Keterangan di atas tabel (opsional)</label>
+          <input id="indSubtitle" class="field-input" maxlength="300" placeholder="Dibuat otomatis bila dikosongkan" />
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="indNum">Label Numerator</label>
+            <input id="indNum" class="field-input" maxlength="60" placeholder="Contoh: Sesuai" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="indDen">Label Denominator</label>
+            <input id="indDen" class="field-input" maxlength="60" placeholder="Contoh: Total Sampel" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="indPct">Label persentase (opsional)</label>
+          <input id="indPct" class="field-input" maxlength="60" placeholder="Contoh: % Sesuai" />
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="indOp">Jenis target</label>
+            <select id="indOp" class="field-select">
+              <option value="&gt;=">Minimal (capaian ≥ target)</option>
+              <option value="&lt;">Maksimal (capaian &lt; target)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="indTarget">Nilai target (%)</label>
+            <input id="indTarget" type="number" step="any" min="0" class="field-input" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="indTargetInfo">Teks standar (opsional)</label>
+          <input id="indTargetInfo" class="field-input" maxlength="80" placeholder="Contoh: Target ≥ 90%" />
+        </div>
+        <label id="indSpmRow" class="legend-item" style="font-size:12px; cursor:pointer;">
+          <input type="checkbox" id="indInSpm" checked /> Tampilkan di tabel Rekap SPM
+        </label>
+        <p class="muted-text">Capaian dihitung sebagai persentase: (numerator ÷ denominator) × 100.</p>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding-top:4px;">
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="indDeleteBtn" class="btn btn-soft-maroon hidden" onclick="deleteIndicatorFromModal()">Hapus indikator</button>
+            <button type="button" id="indResetBtn" class="btn btn-outline hidden" onclick="resetIndicatorFromModal()">Kembalikan bawaan</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="closeIndicatorModal()">Batal</button>
+            <button type="submit" class="btn btn-maroon">Simpan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script>
     /**
@@ -1452,15 +1517,7 @@
         label: 'PMKP',
         title: 'Indikator Mutu PMKP',
         description: 'Rekap SPM tahunan, TAT Cito, kerusakan sampel darah, ekspertisi khusus, salah serah hasil, waktu tunggu & grafik.',
-        subTabs: [
-          { id: 'spm', label: '1. Rekap SPM' },
-          { id: 'tat_cito', label: '2. TAT Cito Tepat' },
-          { id: 'kerusakan', label: '3. Kerusakan Sampel Darah' },
-          { id: 'ekspertisi', label: '4. Ekspertisi Hasil Khusus' },
-          { id: 'salah_serah', label: '5. Tidak Ada Salah Serah Hasil' },
-          { id: 'waktu_tunggu', label: '6. Waktu Tunggu Hasil' },
-          { id: 'grafik', label: '7. Grafik Tren PMKP' }
-        ]
+        get subTabs() { return getPmkpSubTabs(); }
       },
       evapor: {
         id: 'evapor',
@@ -1477,6 +1534,117 @@
         ]
       }
     };
+
+    /**
+     * -------------------------------------------------------------------------
+     * INDIKATOR PMKP — dapat diubah namanya dan dapat ditambah indikator baru.
+     * Definisi indikator berlaku untuk semua tahun; datanya tetap per tahun.
+     * -------------------------------------------------------------------------
+     */
+    const PMKP_BUILTIN_INDICATORS = [
+      { id: 'tatCitoTepat', tab: 'tat_cito', name: 'TAT Cito Tepat', tableTitle: 'TAT Cito Tepat Waktu', chartTitle: 'TAT Cito Tepat Waktu', short: 'TAT Cito',
+        subtitle: 'Input jumlah pemeriksaan CITO selesai tepat waktu (Numerator) dan total pemeriksaan CITO (Denominator) per bulan.',
+        numLabel: 'CITO Tepat', denLabel: 'Total CITO', pctLabel: '% CITO Tepat', targetInfo: 'Target ≥ 80%', op: '>=', target: 80, color: '#5a1829' },
+      { id: 'kerusakanSampel', tab: 'kerusakan', name: 'Kerusakan Sampel Darah', tableTitle: 'Kerusakan Sampel Darah', chartTitle: 'Kerusakan Sampel Darah', short: 'Kerusakan Sampel',
+        subtitle: 'Input jumlah sampel darah rusak/lisis/beku (Numerator) dan total sampel darah diterima (Denominator) per bulan.',
+        numLabel: 'Sampel Rusak', denLabel: 'Total Sampel', pctLabel: '% Kerusakan', targetInfo: 'Standar SPM < 1%', op: '<', target: 1, color: '#9c6b16' },
+      { id: 'ekspertisiKhusus', tab: 'ekspertisi', name: 'Ekspertisi Hasil Khusus', tableTitle: 'Pelaksana Ekspertisi Hasil Khusus', chartTitle: 'Ekspertisi Hasil Khusus', short: 'Ekspertisi Khusus',
+        subtitle: 'Input jumlah hasil khusus dengan ekspertisi dokter Sp.PK (Numerator) dan total pemeriksaan khusus (Denominator) per bulan.',
+        numLabel: 'Ekspertisi Sp.PK', denLabel: 'Total Khusus', pctLabel: '% Ekspertisi', targetInfo: 'Standar SPM 100%', op: '>=', target: 100, color: '#2f6f6a' },
+      { id: 'salahSerahHasil', tab: 'salah_serah', name: 'Tidak Ada Salah Serah Hasil', tableTitle: 'Kejadian Salah Serah Hasil Laboratorium', chartTitle: 'Salah Serah Hasil', short: 'Salah Serah',
+        subtitle: 'Input jumlah kejadian salah serah hasil (Numerator) dan total penyerahan hasil (Denominator) per bulan.',
+        numLabel: 'Salah Serah', denLabel: 'Total Hasil', pctLabel: '% Salah Serah', targetInfo: 'Target 0% Salah Serah', op: '<', target: 0.01, chartTarget: 0, color: '#5f6b7a' },
+      { id: 'waktuTunggu', tab: 'waktu_tunggu', name: 'Waktu Tunggu Hasil', tableTitle: 'Waktu Tunggu Hasil Pelayanan Laboratorium', chartTitle: 'Waktu Tunggu Hasil', short: 'Waktu Tunggu',
+        subtitle: 'Input jumlah hasil selesai sesuai standar waktu tunggu (Numerator) dan total pemeriksaan (Denominator) per bulan.',
+        numLabel: 'Tepat Waktu', denLabel: 'Total Sampel', pctLabel: '% Waktu Tunggu', targetInfo: 'Standar SPM ≥ 80%', op: '>=', target: 80, color: '#4a5723' }
+    ];
+
+    const PMKP_CUSTOM_COLORS = ['#7a5c2e', '#3d6b8a', '#8a4f7d', '#4f7a4a', '#a0522d', '#6b5b95'];
+
+    function sanitizePmkpIndicators(raw) {
+      const out = { overrides: {}, custom: [] };
+      if (!raw || typeof raw !== 'object') return out;
+
+      const textFields = ['name', 'tableTitle', 'chartTitle', 'short', 'subtitle', 'numLabel', 'denLabel', 'pctLabel', 'targetInfo'];
+      const clean = (src) => {
+        const o = {};
+        textFields.forEach(k => {
+          if (src[k] === null) { o[k] = null; return; }
+          if (typeof src[k] === 'string' && src[k].trim() !== '') o[k] = src[k].slice(0, 300);
+        });
+        if (src.op === '>=' || src.op === '<') o.op = src.op;
+        if (src.target !== null && src.target !== '' && src.target !== undefined && Number.isFinite(Number(src.target))) o.target = Number(src.target);
+        if (src.chartTarget === null) o.chartTarget = null;
+        return o;
+      };
+
+      const ov = raw.overrides && typeof raw.overrides === 'object' ? raw.overrides : {};
+      PMKP_BUILTIN_INDICATORS.forEach(def => {
+        if (ov[def.id] && typeof ov[def.id] === 'object') {
+          const f = clean(ov[def.id]);
+          if (Object.keys(f).length) out.overrides[def.id] = f;
+        }
+      });
+
+      if (Array.isArray(raw.custom)) {
+        raw.custom.forEach(c => {
+          if (!c || typeof c !== 'object') return;
+          if (typeof c.id !== 'string' || !/^ind_[a-z0-9]+$/.test(c.id)) return;
+          if (out.custom.some(x => x.id === c.id)) return;
+          const f = clean(c);
+          if (!f.name) return;
+          const hist = {};
+          ['y2022', 'y2023', 'y2024', 'y2025'].forEach(k => {
+            const n = c.hist && c.hist[k] !== null && c.hist[k] !== '' ? Number(c.hist[k]) : null;
+            hist[k] = Number.isFinite(n) ? n : null;
+          });
+          out.custom.push({
+            id: c.id,
+            name: f.name,
+            subtitle: f.subtitle || `Input ${f.numLabel || 'Numerator'} (Numerator) dan ${f.denLabel || 'Denominator'} (Denominator) per bulan.`,
+            numLabel: f.numLabel || 'Numerator',
+            denLabel: f.denLabel || 'Denominator',
+            pctLabel: f.pctLabel || `% ${f.numLabel || 'Numerator'}`,
+            targetInfo: f.targetInfo || '',
+            op: f.op || '>=',
+            target: f.target !== undefined ? f.target : 80,
+            inSpm: c.inSpm !== false,
+            hist
+          });
+        });
+      }
+      return out;
+    }
+
+    function getPmkpIndicators() {
+      let st = { overrides: {}, custom: [] };
+      try { if (appState && appState.pmkpIndicators) st = appState.pmkpIndicators; } catch (e) { /* appState belum siap */ }
+      const built = PMKP_BUILTIN_INDICATORS.map(def => ({ ...def, ...((st.overrides || {})[def.id] || {}), builtin: true }));
+      const custom = (st.custom || []).map((c, i) => ({
+        ...c,
+        builtin: false,
+        tab: c.id,
+        color: PMKP_CUSTOM_COLORS[i % PMKP_CUSTOM_COLORS.length],
+        targetInfo: c.targetInfo || `Target ${c.op === '<' ? '<' : '≥'} ${c.target}%`
+      }));
+      return built.concat(custom);
+    }
+
+    function getPmkpSubTabs() {
+      const inds = getPmkpIndicators();
+      const tabs = [{ id: 'spm', label: '1. Rekap SPM' }];
+      inds.forEach((ind, i) => tabs.push({ id: ind.tab, label: `${i + 2}. ${ind.name}` }));
+      tabs.push({ id: 'grafik', label: `${inds.length + 2}. Grafik Tren PMKP` });
+      return tabs;
+    }
+
+    function ensurePmkpSeries(key) {
+      const pm = getYearData().pmkp;
+      if (!pm[key] || !Array.isArray(pm[key].num) || !Array.isArray(pm[key].den)) {
+        pm[key] = { num: Array(12).fill(null), den: Array(12).fill(null) };
+      }
+      return pm[key];
+    }
 
     function getDefaultManriskItems() {
       return [
@@ -1574,6 +1742,7 @@
           pmkp: 'spm',
           evapor: 'rekap_tw'
         },
+        pmkpIndicators: { overrides: {}, custom: [] },
         home: {
           quoteIndex: 0,
           quotes: [
@@ -1675,6 +1844,7 @@
           activeYear,
           activeMainTab: parsed.activeMainTab || def.activeMainTab,
           activeSubTab: { ...def.activeSubTab, ...(parsed.activeSubTab || {}) },
+          pmkpIndicators: sanitizePmkpIndicators(parsed.pmkpIndicators),
           home: {
             ...def.home,
             ...(parsed.home || {}),
@@ -1886,7 +2056,8 @@
 
       if (appState.activeMainTab !== 'home' && REPORT_META[appState.activeMainTab]) {
         const meta = REPORT_META[appState.activeMainTab];
-        const currentSub = appState.activeSubTab[appState.activeMainTab] || meta.subTabs[0].id;
+        let currentSub = appState.activeSubTab[appState.activeMainTab] || meta.subTabs[0].id;
+        if (!meta.subTabs.some(t => t.id === currentSub)) currentSub = meta.subTabs[0].id;
         subBar?.classList.remove('hidden');
         if (subList) {
           subList.innerHTML = `
@@ -1898,6 +2069,7 @@
                 ${escapeHtml(st.label)}
               </button>
             `).join('')}
+            ${meta.id === 'pmkp' ? `<button type="button" class="btn btn-sm btn-soft-olive" style="margin-left:auto; flex-shrink:0;" onclick="openIndicatorModal(null)">+ Indikator</button>` : ''}
           `;
         }
       } else {
@@ -2572,9 +2744,17 @@
       };
     }
 
-    function renderPmkpMonthTable(title, subtitle, seriesKey, numLabel, denLabel, pctLabel, targetInfo, op = '>=', targetVal = 80) {
-      const yrData = getYearData();
-      const series = yrData.pmkp[seriesKey];
+    function renderPmkpMonthTable(ind) {
+      const title = `${ind.tableTitle || ind.name} (${appState.activeYear})`;
+      const subtitle = ind.subtitle;
+      const seriesKey = ind.id;
+      const numLabel = ind.numLabel;
+      const denLabel = ind.denLabel;
+      const pctLabel = ind.pctLabel;
+      const targetInfo = ind.targetInfo;
+      const op = ind.op;
+      const targetVal = ind.target;
+      const series = ensurePmkpSeries(seriesKey);
       const st = analyzeNumDenSeries(series);
 
       const statusBadge = (pct) => {
@@ -2592,7 +2772,10 @@
               <h3 class="card-heading">${escapeHtml(title)}</h3>
               <p class="muted-text">${escapeHtml(subtitle)}</p>
             </div>
-            <span class="badge badge-maroon">${escapeHtml(targetInfo)}</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="badge badge-maroon">${escapeHtml(targetInfo)}</span>
+              <button type="button" class="btn btn-sm btn-outline" onclick="openIndicatorModal('${seriesKey}')" title="Ubah judul, label, dan target indikator ini">✎ Ubah</button>
+            </div>
           </div>
 
           <div class="table-wrap">
@@ -2662,7 +2845,8 @@
     function renderPmkpSection() {
       const yrData = getYearData();
       const pmkp = yrData.pmkp;
-      const subId = appState.activeSubTab.pmkp || 'spm';
+      let subId = appState.activeSubTab.pmkp || 'spm';
+      if (!REPORT_META.pmkp.subTabs.some(t => t.id === subId)) subId = 'spm';
 
       const wtStats = analyzeNumDenSeries(pmkp.waktuTunggu);
       const kerStats = analyzeNumDenSeries(pmkp.kerusakanSampel);
@@ -2680,11 +2864,67 @@
       let bodyHtml = '';
 
       if (subId === 'spm') {
+        const allInds = getPmkpIndicators();
+        const indById = Object.fromEntries(allInds.map(i => [i.id, i]));
+        const linked = { waktuTunggu: 'waktuTunggu', kerusakanSampel: 'kerusakanSampel', ekspertisiKhusus: 'ekspertisiKhusus' };
+        const fmtStandar = (op, t) => `${op === '<' ? '<' : '≥'} ${t}%`;
+        const statusBadge = (op, target, cur) => {
+          if (cur === null || cur === undefined) return `<span class="badge badge-olive">Belum Lengkap</span>`;
+          const ok = op === '<' ? cur < target : cur >= target;
+          return ok
+            ? `<span class="badge badge-olive">Tercapai</span>`
+            : `<span class="badge badge-maroon">Belum Tercapai</span>`;
+        };
+        const histCells = (getVal, onchangeFn) => ['y2022', 'y2023', 'y2024', 'y2025'].map(yrKey => `
+          <td class="center">
+            <input type="number" step="0.01" class="field-input field-num" style="width:68px;"
+              value="${getVal(yrKey) ?? ''}" onchange="${onchangeFn(yrKey)}" />
+          </td>
+        `).join('');
+
+        const builtinRows = pmkp.spmHistory.map((row, idx) => {
+          const ind = indById[linked[row.source]];
+          const ov = ind ? ((appState.pmkpIndicators.overrides || {})[ind.id] || {}) : {};
+          let op = row.op, target = row.target, standarText = row.standar;
+          if (ind && ('op' in ov || 'target' in ov)) {
+            op = ind.op;
+            target = ind.target;
+            standarText = fmtStandar(op, target);
+          }
+          const curVal = currentYearComputed[row.source];
+          return `
+            <tr>
+              <td>
+                <input type="text" class="field-input" maxlength="200" style="width:100%; min-width:250px; font-weight:700;"
+                  value="${escapeHtml(row.indikator)}" onchange="updateSpmHistoryText(${idx}, 'indikator', this.value)" />
+              </td>
+              <td class="center" style="font-weight:700; color:var(--olive);">${escapeHtml(standarText)}</td>
+              ${histCells(k => row[k], k => `updateSpmHistoryCell(${idx}, '${k}', this.value)`)}
+              <td class="center auto-maroon">${fmtPct(curVal, 1)}</td>
+              <td class="center auto-td">${statusBadge(op, target, curVal)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const customRows = allInds.filter(i => !i.builtin && i.inSpm !== false).map(ind => {
+          const curVal = analyzeNumDenSeries(ensurePmkpSeries(ind.id)).totPct;
+          const hist = ind.hist || {};
+          return `
+            <tr>
+              <td style="font-weight:700;">${escapeHtml(ind.name)}</td>
+              <td class="center" style="font-weight:700; color:var(--olive);">${escapeHtml(fmtStandar(ind.op, ind.target))}</td>
+              ${histCells(k => hist[k], k => `updateCustomSpmHist('${ind.id}', '${k}', this.value)`)}
+              <td class="center auto-maroon">${fmtPct(curVal, 1)}</td>
+              <td class="center auto-td">${statusBadge(ind.op, ind.target, curVal)}</td>
+            </tr>
+          `;
+        }).join('');
+
         bodyHtml = `
           <div class="card stack-md">
             <div>
               <h3 class="card-heading">Rekapitulasi Standar Pelayanan Minimal (SPM) &amp; Riwayat Tahunan</h3>
-              <p class="muted-text">Riwayat tahunan dapat disesuaikan secara manual; capaian tahun berjalan (${appState.activeYear}) terhitung otomatis dari input bulanan PMKP.</p>
+              <p class="muted-text">Riwayat tahunan dapat disesuaikan secara manual; capaian tahun berjalan (${appState.activeYear}) terhitung otomatis dari input bulanan PMKP. Nama indikator pada kolom pertama dapat diubah langsung.</p>
             </div>
 
             <div class="table-wrap">
@@ -2702,108 +2942,34 @@
                   </tr>
                 </thead>
                 <tbody>
-                  ${pmkp.spmHistory.map((row, idx) => {
-                    const curVal = currentYearComputed[row.source];
-                    let badge = `<span class="badge badge-olive">Belum Lengkap</span>`;
-                    if (curVal !== null && curVal !== undefined) {
-                      const ok = row.op === '<' ? curVal < row.target : curVal >= row.target;
-                      badge = ok
-                        ? `<span class="badge badge-olive">Tercapai</span>`
-                        : `<span class="badge badge-maroon">Belum Tercapai</span>`;
-                    }
-                    return `
-                      <tr>
-                        <td style="font-weight:700;">${escapeHtml(row.indikator)}</td>
-                        <td class="center" style="font-weight:700; color:var(--olive);">${escapeHtml(row.standar)}</td>
-                        ${['y2022', 'y2023', 'y2024', 'y2025'].map(yrKey => `
-                          <td class="center">
-                            <input type="number" step="0.01" class="field-input field-num" style="width:68px;"
-                              value="${row[yrKey] ?? ''}" onchange="updateSpmHistoryCell(${idx}, '${yrKey}', this.value)" />
-                          </td>
-                        `).join('')}
-                        <td class="center auto-maroon">${fmtPct(curVal, 1)}</td>
-                        <td class="center auto-td">${badge}</td>
-                      </tr>
-                    `;
-                  }).join('')}
+                  ${builtinRows}
+                  ${customRows}
                 </tbody>
               </table>
             </div>
           </div>
         `;
-      } else if (subId === 'tat_cito') {
-        bodyHtml = renderPmkpMonthTable(
-          `TAT Cito Tepat Waktu (${appState.activeYear})`,
-          'Input jumlah pemeriksaan CITO selesai tepat waktu (Numerator) dan total pemeriksaan CITO (Denominator) per bulan.',
-          'tatCitoTepat',
-          'CITO Tepat',
-          'Total CITO',
-          '% CITO Tepat',
-          'Target ≥ 80%',
-          '>=',
-          80
-        );
-      } else if (subId === 'kerusakan') {
-        bodyHtml = renderPmkpMonthTable(
-          `Kerusakan Sampel Darah (${appState.activeYear})`,
-          'Input jumlah sampel darah rusak/lisis/beku (Numerator) dan total sampel darah diterima (Denominator) per bulan.',
-          'kerusakanSampel',
-          'Sampel Rusak',
-          'Total Sampel',
-          '% Kerusakan',
-          'Standar SPM < 1%',
-          '<',
-          1
-        );
-      } else if (subId === 'ekspertisi') {
-        bodyHtml = renderPmkpMonthTable(
-          `Pelaksana Ekspertisi Hasil Khusus (${appState.activeYear})`,
-          'Input jumlah hasil khusus dengan ekspertisi dokter Sp.PK (Numerator) dan total pemeriksaan khusus (Denominator) per bulan.',
-          'ekspertisiKhusus',
-          'Ekspertisi Sp.PK',
-          'Total Khusus',
-          '% Ekspertisi',
-          'Standar SPM 100%',
-          '>=',
-          100
-        );
-      } else if (subId === 'salah_serah') {
-        bodyHtml = `
-          <div class="stack-lg">
-            <div class="card-soft">
-              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-                <div>
-                  <h3 class="card-heading">Profil Indikator SPM: Tidak Ada Kejadian Salah Serah Hasil</h3>
-                  <p class="muted-text">Standar 100% (0 kejadian salah serah). Persentase tidak salah serah tahunan saat ini: <strong style="color:var(--maroon);">${fmtPct(tidakSalahSerahPct, 2)}</strong>.</p>
+      } else if (subId !== 'grafik' && getPmkpIndicators().some(i => i.tab === subId)) {
+        const ind = getPmkpIndicators().find(i => i.tab === subId);
+        if (ind.id === 'salahSerahHasil') {
+          const profilName = ind.name === 'Tidak Ada Salah Serah Hasil' ? 'Tidak Ada Kejadian Salah Serah Hasil' : ind.name;
+          bodyHtml = `
+            <div class="stack-lg">
+              <div class="card-soft">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                  <div>
+                    <h3 class="card-heading">Profil Indikator SPM: ${escapeHtml(profilName)}</h3>
+                    <p class="muted-text">Standar 100% (0 kejadian salah serah). Persentase tidak salah serah tahunan saat ini: <strong style="color:var(--maroon);">${fmtPct(tidakSalahSerahPct, 2)}</strong>.</p>
+                  </div>
+                  <span class="badge badge-olive">Standar 100%</span>
                 </div>
-                <span class="badge badge-olive">Standar 100%</span>
               </div>
+              ${renderPmkpMonthTable(ind)}
             </div>
-            ${renderPmkpMonthTable(
-              `Kejadian Salah Serah Hasil Laboratorium (${appState.activeYear})`,
-              'Input jumlah kejadian salah serah hasil (Numerator) dan total penyerahan hasil (Denominator) per bulan.',
-              'salahSerahHasil',
-              'Salah Serah',
-              'Total Hasil',
-              '% Salah Serah',
-              'Target 0% Salah Serah',
-              '<',
-              0.01
-            )}
-          </div>
-        `;
-      } else if (subId === 'waktu_tunggu') {
-        bodyHtml = renderPmkpMonthTable(
-          `Waktu Tunggu Hasil Pelayanan Laboratorium (${appState.activeYear})`,
-          'Input jumlah hasil selesai sesuai standar waktu tunggu (Numerator) dan total pemeriksaan (Denominator) per bulan.',
-          'waktuTunggu',
-          'Tepat Waktu',
-          'Total Sampel',
-          '% Waktu Tunggu',
-          'Standar SPM ≥ 80%',
-          '>=',
-          80
-        );
+          `;
+        } else {
+          bodyHtml = renderPmkpMonthTable(ind);
+        }
       } else {
         // grafik per kategori
         bodyHtml = renderPmkpChartsView();
@@ -2829,6 +2995,142 @@
       renderMainContent();
     }
 
+    function updateSpmHistoryText(idx, field, rawVal) {
+      const yrData = getYearData();
+      const row = yrData.pmkp.spmHistory[idx];
+      if (!row) return;
+      const v = String(rawVal).trim();
+      if (!v) {
+        showToast('Nama indikator tidak boleh kosong', 'error');
+        renderMainContent();
+        return;
+      }
+      row[field] = v.slice(0, 200);
+      saveAppState();
+      renderMainContent();
+    }
+
+    function updateCustomSpmHist(id, yrField, rawVal) {
+      const c = appState.pmkpIndicators.custom.find(x => x.id === id);
+      if (!c) return;
+      if (!c.hist) c.hist = {};
+      c.hist[yrField] = parseNumOrNull(rawVal);
+      saveAppState();
+      renderMainContent();
+    }
+
+    function openIndicatorModal(id) {
+      const ind = id ? getPmkpIndicators().find(i => i.id === id) : null;
+      const $ = x => document.getElementById(x);
+      $('indId').value = ind ? ind.id : '';
+      $('indModalTitle').textContent = ind ? 'Ubah Indikator' : 'Tambah Indikator Baru';
+      $('indName').value = ind ? ind.name : '';
+      $('indSubtitle').value = ind ? ind.subtitle : '';
+      $('indNum').value = ind ? ind.numLabel : '';
+      $('indDen').value = ind ? ind.denLabel : '';
+      $('indPct').value = ind ? ind.pctLabel : '';
+      $('indOp').value = ind ? ind.op : '>=';
+      $('indTarget').value = ind ? ind.target : 80;
+      $('indTargetInfo').value = ind ? ind.targetInfo : '';
+      $('indInSpm').checked = ind ? ind.inSpm !== false : true;
+      $('indSpmRow').classList.toggle('hidden', !!(ind && ind.builtin));
+      $('indDeleteBtn').classList.toggle('hidden', !(ind && !ind.builtin));
+      const hasOv = !!(ind && ind.builtin && (appState.pmkpIndicators.overrides || {})[ind.id]);
+      $('indResetBtn').classList.toggle('hidden', !hasOv);
+      $('indModal').classList.add('open');
+      setTimeout(() => $('indName').focus(), 30);
+    }
+
+    function closeIndicatorModal() {
+      document.getElementById('indModal')?.classList.remove('open');
+    }
+
+    function submitIndicatorModal(e) {
+      e.preventDefault();
+      const $ = x => document.getElementById(x);
+      const val = x => $(x).value.trim();
+      const id = val('indId');
+      const name = val('indName');
+      const op = val('indOp') === '<' ? '<' : '>=';
+      const target = Number($('indTarget').value);
+      if (!name) { showToast('Nama indikator wajib diisi', 'error'); return; }
+      if (!Number.isFinite(target) || target < 0) { showToast('Nilai target tidak valid', 'error'); return; }
+
+      const numLabel = val('indNum') || 'Numerator';
+      const denLabel = val('indDen') || 'Denominator';
+      const fields = {
+        name,
+        subtitle: val('indSubtitle') || `Input ${numLabel} (Numerator) dan ${denLabel} (Denominator) per bulan.`,
+        numLabel,
+        denLabel,
+        pctLabel: val('indPct') || `% ${numLabel}`,
+        targetInfo: val('indTargetInfo') || `Target ${op === '<' ? '<' : '≥'} ${target}%`,
+        op,
+        target
+      };
+
+      const store = appState.pmkpIndicators;
+      let message;
+      if (!id) {
+        const newId = 'ind_' + Date.now().toString(36);
+        store.custom.push({
+          id: newId, ...fields, inSpm: $('indInSpm').checked,
+          hist: { y2022: null, y2023: null, y2024: null, y2025: null }
+        });
+        appState.activeMainTab = 'pmkp';
+        appState.activeSubTab.pmkp = newId;
+        message = 'Indikator baru ditambahkan';
+      } else {
+        const custom = store.custom.find(c => c.id === id);
+        if (custom) {
+          Object.assign(custom, fields, { inSpm: $('indInSpm').checked });
+          message = 'Indikator diperbarui';
+        } else {
+          const def = PMKP_BUILTIN_INDICATORS.find(d => d.id === id);
+          if (!def) return;
+          const ov = {};
+          Object.keys(fields).forEach(k => { if (fields[k] !== def[k]) ov[k] = fields[k]; });
+          if (name !== def.name) {
+            ['tableTitle', 'chartTitle', 'short'].forEach(k => { if (def[k] !== undefined) ov[k] = null; });
+          }
+          if (target !== def.target && def.chartTarget !== undefined) ov.chartTarget = null;
+          if (Object.keys(ov).length) store.overrides[id] = ov; else delete store.overrides[id];
+          message = 'Indikator diperbarui';
+        }
+      }
+
+      closeIndicatorModal();
+      saveAppState();
+      renderAll();
+      showToast(message);
+    }
+
+    function deleteIndicatorFromModal() {
+      const id = document.getElementById('indId').value;
+      const store = appState.pmkpIndicators;
+      const ind = store.custom.find(c => c.id === id);
+      if (!ind) return;
+      if (!window.confirm('Hapus indikator "' + ind.name + '"? Data bulanannya di semua tahun ikut terhapus.')) return;
+      store.custom = store.custom.filter(c => c.id !== id);
+      Object.values(appState.years).forEach(y => { if (y.pmkp) delete y.pmkp[id]; });
+      if (appState.activeSubTab.pmkp === id) appState.activeSubTab.pmkp = 'spm';
+      if (pmkpChartFocus === id) pmkpChartFocus = 'all';
+      closeIndicatorModal();
+      saveAppState();
+      renderAll();
+      showToast('Indikator dihapus');
+    }
+
+    function resetIndicatorFromModal() {
+      const id = document.getElementById('indId').value;
+      if (!appState.pmkpIndicators.overrides[id]) return;
+      delete appState.pmkpIndicators.overrides[id];
+      closeIndicatorModal();
+      saveAppState();
+      renderAll();
+      showToast('Indikator dikembalikan ke bawaan');
+    }
+
     function updateSpmHistoryCell(idx, yrField, rawVal) {
       const yrData = getYearData();
       if (!yrData.pmkp.spmHistory[idx]) return;
@@ -2837,13 +3139,21 @@
       renderMainContent();
     }
 
-    const PMKP_CHART_DEFS = [
-      { key: 'tatCitoTepat', title: 'TAT Cito Tepat Waktu', short: 'TAT Cito', pctLabel: '% CITO Tepat', numLabel: 'CITO tepat', denLabel: 'total CITO', op: '>=', target: 80, targetText: 'Target ≥ 80%', color: '#5a1829' },
-      { key: 'kerusakanSampel', title: 'Kerusakan Sampel Darah', short: 'Kerusakan Sampel', pctLabel: '% Kerusakan', numLabel: 'Sampel rusak', denLabel: 'total sampel', op: '<', target: 1, targetText: 'Standar < 1%', color: '#9c6b16' },
-      { key: 'ekspertisiKhusus', title: 'Ekspertisi Hasil Khusus', short: 'Ekspertisi Khusus', pctLabel: '% Ekspertisi', numLabel: 'Ekspertisi Sp.PK', denLabel: 'total pemeriksaan khusus', op: '>=', target: 100, targetText: 'Standar 100%', color: '#2f6f6a' },
-      { key: 'salahSerahHasil', title: 'Salah Serah Hasil', short: 'Salah Serah', pctLabel: '% Salah Serah', numLabel: 'Kejadian salah serah', denLabel: 'total hasil', op: '<', target: 0.01, chartTarget: 0, targetText: 'Target 0% salah serah', color: '#5f6b7a' },
-      { key: 'waktuTunggu', title: 'Waktu Tunggu Hasil', short: 'Waktu Tunggu', pctLabel: '% Waktu Tunggu', numLabel: 'Tepat waktu', denLabel: 'total sampel', op: '>=', target: 80, targetText: 'Standar ≥ 80%', color: '#4a5723' }
-    ];
+    function pmkpChartDefs() {
+      return getPmkpIndicators().map(ind => ({
+        key: ind.id,
+        title: ind.chartTitle || ind.name,
+        short: ind.short || ind.name,
+        pctLabel: ind.pctLabel,
+        numLabel: ind.numLabel,
+        denLabel: ind.denLabel,
+        op: ind.op,
+        target: ind.target,
+        chartTarget: (ind.chartTarget === null || ind.chartTarget === undefined) ? undefined : ind.chartTarget,
+        targetText: ind.targetInfo,
+        color: ind.color
+      }));
+    }
 
     function setPmkpChartFocus(key) {
       pmkpChartFocus = key;
@@ -2851,19 +3161,19 @@
     }
 
     function renderPmkpChartsView() {
-      const pmkp = getYearData().pmkp;
-      const focused = pmkpChartFocus !== 'all' && PMKP_CHART_DEFS.some(d => d.key === pmkpChartFocus);
-      const defs = focused ? PMKP_CHART_DEFS.filter(d => d.key === pmkpChartFocus) : PMKP_CHART_DEFS;
+      const chartDefs = pmkpChartDefs();
+      const focused = pmkpChartFocus !== 'all' && chartDefs.some(d => d.key === pmkpChartFocus);
+      const defs = focused ? chartDefs.filter(d => d.key === pmkpChartFocus) : chartDefs;
 
       const chips = [{ key: 'all', label: 'Semua kategori' }]
-        .concat(PMKP_CHART_DEFS.map(d => ({ key: d.key, label: d.short })))
+        .concat(chartDefs.map(d => ({ key: d.key, label: d.short })))
         .map(c => `
           <button type="button" class="sub-tab ${(!focused && c.key === 'all') || (focused && c.key === pmkpChartFocus) ? 'active' : ''}"
             onclick="setPmkpChartFocus('${c.key}')">${escapeHtml(c.label)}</button>
         `).join('');
 
       const cards = defs.map(def => {
-        const st = analyzeNumDenSeries(pmkp[def.key]);
+        const st = analyzeNumDenSeries(ensurePmkpSeries(def.key));
         const hasData = st.monthlyPct.some(p => p !== null);
         const dec = def.target <= 1 ? 2 : 1;
         let badgeCls = 'badge-olive';
@@ -2934,7 +3244,6 @@
       Chart.defaults.font.size = 11;
       Chart.defaults.color = '#666d5b';
 
-      const pmkp = getYearData().pmkp;
       const whiteBg = {
         id: 'whiteBg',
         beforeDraw(chart) {
@@ -2951,10 +3260,10 @@
         return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
       };
 
-      PMKP_CHART_DEFS.forEach(def => {
+      pmkpChartDefs().forEach(def => {
         const canvas = document.getElementById('pmkpChart_' + def.key);
         if (!canvas) return;
-        const series = pmkp[def.key];
+        const series = ensurePmkpSeries(def.key);
         const pct = analyzeNumDenSeries(series).monthlyPct;
         const dec = def.target <= 1 ? 2 : 1;
         const targetVal = def.chartTarget !== undefined ? def.chartTarget : def.target;
@@ -3021,7 +3330,7 @@
                     const i = items[0].dataIndex;
                     const n = parseNumOrNull(series.num[i]);
                     const d = parseNumOrNull(series.den[i]);
-                    return (n !== null && d !== null) ? `${def.numLabel}: ${fmtNum(n)} dari ${fmtNum(d)} ${def.denLabel}` : '';
+                    return (n !== null && d !== null) ? `${def.numLabel}: ${fmtNum(n)} dari ${fmtNum(d)} (${def.denLabel})` : '';
                   }
                 }
               }
@@ -4110,6 +4419,7 @@
         if (e.key !== 'Escape') return;
         if (typeof closeRiskModal === 'function') closeRiskModal();
         if (typeof closeResetModal === 'function') closeResetModal();
+        if (typeof closeIndicatorModal === 'function') closeIndicatorModal();
       });
       var resetModal = document.getElementById('resetModal');
       if (resetModal) {
