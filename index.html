@@ -1240,6 +1240,10 @@
             <button type="button" class="btn btn-sm btn-soft-maroon" onclick="exportStateJSON()">
               Export JSON
             </button>
+            <button type="button" class="btn btn-sm btn-soft-olive" onclick="document.getElementById('importFileInput').click()" title="Muat data dari file JSON hasil Export JSON">
+              Muat JSON
+            </button>
+            <input type="file" id="importFileInput" class="hidden" accept=".json,application/json" onchange="importStateJSON(this)" />
             <button type="button" class="btn btn-sm btn-outline" onclick="openResetModal()">
               Reset
             </button>
@@ -1576,9 +1580,9 @@
       };
     }
 
-    function loadAppState() {
+    function loadAppState(rawOverride) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = rawOverride !== undefined ? rawOverride : localStorage.getItem(STORAGE_KEY);
         if (!raw) return getDefaultAppState();
         const parsed = JSON.parse(raw);
         const def = getDefaultAppState();
@@ -1655,10 +1659,18 @@
         const badge = document.getElementById('saveStatusBadge');
         if (badge && showBadgePulse) {
           badge.textContent = '● Tersimpan';
+          badge.classList.remove('pill-maroon');
         }
+        return true;
       } catch (err) {
         console.error('Error saving state:', err);
-        showToast('Gagal menyimpan ke browser', 'error');
+        const badge = document.getElementById('saveStatusBadge');
+        if (badge) {
+          badge.textContent = '● Belum tersimpan';
+          badge.classList.add('pill-maroon');
+        }
+        showToast('Gagal menyimpan ke browser. Gunakan Export JSON agar data aman', 'error');
+        return false;
       }
     }
 
@@ -3378,6 +3390,41 @@
       }
     }
 
+    function importStateJSON(input) {
+      const file = input && input.files && input.files[0];
+      if (input) input.value = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onerror = () => showToast('Gagal membaca file', 'error');
+      reader.onload = () => {
+        let text;
+        try {
+          text = String(reader.result);
+          const parsed = JSON.parse(text);
+          if (!parsed || typeof parsed !== 'object' || !parsed.years || typeof parsed.years !== 'object') {
+            throw new Error('Format tidak dikenali');
+          }
+        } catch (err) {
+          showToast('File tidak valid. Pilih file hasil Export JSON', 'error');
+          return;
+        }
+
+        if (!window.confirm('Data yang sedang tampil akan diganti dengan isi file "' + file.name + '". Lanjutkan?')) return;
+
+        appState = loadAppState(text);
+        const saved = saveAppState();
+        renderAll();
+        const jumlahTahun = Object.keys(appState.years).length;
+        if (saved) {
+          showToast('Data dimuat (' + jumlahTahun + ' tahun)');
+        } else {
+          showToast('Data dimuat, tetapi belum bisa tersimpan di browser', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
     function exportActiveCSV() {
       try {
         const table = document.querySelector('#workspaceContainer table.report-table');
@@ -3559,7 +3606,22 @@
         });
       }
 
-      document.addEventListener('DOMContentLoaded', playEnter);
+      document.addEventListener('DOMContentLoaded', function () {
+        playEnter();
+        try {
+          localStorage.setItem('__uji_simpan__', '1');
+          localStorage.removeItem('__uji_simpan__');
+        } catch (e) {
+          var badge = document.getElementById('saveStatusBadge');
+          if (badge) {
+            badge.textContent = '● Penyimpanan browser nonaktif';
+            badge.classList.add('pill-maroon');
+          }
+          if (typeof showToast === 'function') {
+            showToast('Browser tidak menyimpan data. Pakai Export JSON, lalu Muat JSON', 'error');
+          }
+        }
+      });
     })();
   </script>
 </body>
